@@ -286,16 +286,16 @@ Yes. **Settings → Maintenance** exports all authors, categories, fields, boxes
 
 == Screenshots ==
 
-1. The byline TrustBio builds — "Written By Dr. Jane Smith, MD" and "Medically Reviewed By Alex Rivera, RN" with credential badges
-2. Credential Manager — badge type, issuing body, licence number, verification URL and expiry date
-3. Last Review Bar — Classic layout showing the reviewer, their credentials and the review date
-4. Author Categories — mapping "Medically Reviewed By" to the reviewedBy schema property
-5. Author Profile editor — General, Avatar, Social and SEO tabs with credential badges attached
-6. Authors list — completeness progress bar showing what each profile still needs
-7. Overview dashboard — live counts, review coverage and the setup checklist
-8. Author Box Builder — live preview beside the full customisation panel
-9. Last Review Bar Builder — layout picker with live preview
-10. Gutenberg sidebar panel — author search, reviewer roles and per-post box layout
+1. An article with its author box and medical reviewer box, credential badges and the last-reviewed date, under a "Medically reviewed by" bar
+2. The author page: photo, job title, credential badges, profile links and every article the person wrote
+3. Credential Manager: badge type, issuing body, licence number, verification link and expiry date
+4. The JSON-LD TrustBio adds to an article: hasCredential, reviewedBy and lastReviewed
+5. The four author box layouts: Classic Byline, Quote Card, Card Simple and Minimal Inline
+6. Author Box Builder with a live preview beside the settings
+7. The TrustBio Authors sidebar in the block editor: pick authors and reviewers and give each a role
+8. Authors list with a completeness score for each profile
+9. Overview dashboard: review coverage, recently reviewed articles and the setup checklist
+10. Author Categories: name each role, set its label and map it to author or reviewedBy in the schema
 
 == Changelog ==
 

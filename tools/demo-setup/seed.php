@@ -103,7 +103,8 @@ function trustbio_demo_seed() {
 		array( 'id' => $cat['reviewer'] )
 	);
 
-	// Profile fields shown on the demo. ORCID and Google Scholar ship switched off.
+	// Profile fields shown on the demo. ORCID and Google Scholar are left out for
+	// now: 1.0.1 has no icon for them and draws a pencil, which reads as "edit".
 	$wpdb->query( "UPDATE {$p}trustbio_author_fields SET is_active = 1 WHERE slug IN ('orcid','google_scholar','x_twitter','twitter','linkedin')" );
 	$field = array();
 	foreach ( $wpdb->get_results( "SELECT id, slug FROM {$p}trustbio_author_fields" ) as $row ) {
@@ -121,7 +122,7 @@ function trustbio_demo_seed() {
 			'title'  => 'Board-certified internist',
 			'creds'  => 'MD',
 			'bio'    => 'Maya Chen is an internist who writes about blood pressure, diabetes and the everyday side of long-term conditions. She has spent twelve years in primary care.',
-			'social' => array( 'linkedin' => 'maya-chen-md-example', 'orcid' => '0000-0002-1825-0097' ),
+			'social' => array( 'linkedin' => 'maya-chen-md-example', 'twitter' => 'mayachen_example' ),
 			'badges' => array(
 				array( 'md', 'Doctor of Medicine', 'Example State Medical Board', 'MD-48213', '-12 years', '+2 years' ),
 				array( 'npi', 'National Provider Identifier', 'NPPES', '1234567893', '', '' ),
@@ -145,7 +146,7 @@ function trustbio_demo_seed() {
 			'title'  => 'Clinical pharmacist',
 			'creds'  => '',
 			'bio'    => 'Samuel Okafor is a clinical pharmacist who reviews anything that mentions a medicine: doses, interactions and what to ask before you start.',
-			'social' => array( 'linkedin' => 'samuel-okafor-example', 'google_scholar' => 'https://scholar.google.com/citations?user=EXAMPLE01' ),
+			'social' => array( 'linkedin' => 'samuel-okafor-example' ),
 			'badges' => array(
 				array( 'custom', 'PharmD (Doctor of Pharmacy)', 'Example College of Pharmacy', '', '-10 years', '' ),
 				array( 'verified', 'Licensed Pharmacist', 'Example Board of Pharmacy', 'RPH-55120', '-10 years', '+1 year' ),
@@ -304,6 +305,9 @@ function trustbio_demo_seed() {
 		);
 		$bar_minimal = (int) $wpdb->insert_id;
 	}
+
+	// A publication reviews its articles, not its About page.
+	update_option( 'trustbio_enabled_post_types', array( 'post' ) );
 
 	// Show the review both as a bar above the article and inside the reviewer's box.
 	update_option( 'trustbio_review_display', 'both' );
@@ -522,6 +526,16 @@ function trustbio_demo_seed() {
 	}
 	$start   .= '</ul><!-- /wp:list -->' . "\n\n";
 	$start   .= trustbio_demo_p( 'View the page source of any article to see the <code>hasCredential</code>, <code>reviewedBy</code> and <code>lastReviewed</code> structured data TrustBio adds.' );
+	if ( $public ) {
+		// A real URL, unlike Playground's, can go through Google's own test.
+		$test   = 'https://search.google.com/test/rich-results?url=' . rawurlencode( set_url_scheme( get_permalink( $first_post ), 'https' ) );
+		$start .= trustbio_demo_p( '<a href="' . esc_url( $test ) . '">Run an article through Google\'s Rich Results Test</a> to see the same data as Google reads it.' );
+		$start .= '<!-- wp:buttons --><div class="wp-block-buttons">'
+			. '<!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="https://wordpress.org/plugins/trustbio/">Get TrustBio free</a></div><!-- /wp:button -->'
+			. '<!-- wp:button {"className":"is-style-outline"} --><div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="https://wordpress.org/plugins/trustbio/?preview=1">Try the admin in your browser</a></div><!-- /wp:button -->'
+			. '</div><!-- /wp:buttons -->' . "\n\n";
+		$start .= trustbio_demo_p( '<em>The people, credentials and articles on this site are fictional, and nothing here is medical, financial or legal advice.</em>' );
+	}
 	$start_id = trustbio_demo_page( 'start-here', 'Northwind Health: a TrustBio demo', $start );
 
 	if ( $start_id ) {
@@ -563,7 +577,11 @@ function trustbio_demo_sideload( $url, $name, $title ) {
 	if ( ! function_exists( 'download_url' ) ) {
 		return 0;
 	}
-	$tmp = download_url( $url, 20 );
+	// Playground fetches through the browser, and a large photo can time out once.
+	$tmp = download_url( $url, 30 );
+	if ( is_wp_error( $tmp ) ) {
+		$tmp = download_url( $url, 45 );
+	}
 	if ( is_wp_error( $tmp ) ) {
 		return 0;
 	}

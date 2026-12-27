@@ -14,3 +14,6 @@ package-lock.json
 
 # Distribution artifacts
 *.zip
+
+# Raw listing-screenshot captures (design/ and .wordpress-org/ hold the results)
+/screenshots/

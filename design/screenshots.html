@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TrustBio listing screenshots</title>
+<style>
+	/*
+	 * WordPress.org listing screenshots for TrustBio, one design per hash:
+	 * screenshots.html#1, #2 ... rendered at 1600x1000 by tools/render-screenshots.js.
+	 *
+	 * Raw captures come from the Live Preview blueprint (the same seed as the
+	 * demo), taken at 2x into ../screenshots/listing/ (gitignored).
+	 *
+	 * Type and colour follow the banner: Segoe UI, and the banner's indigo
+	 * field (#7b7ff5 -> #4f46e5 -> #4338ca) with its pale and dark shades.
+	 * Segoe UI is a system font on Windows, where these are rendered; nothing
+	 * is downloaded.
+	 */
+	:root {
+		--ink: #1e1b4b;
+		--deep-a: #4f46e5;
+		--deep-b: #3730a3;
+		--navy: #1e1b4b;
+		--soft: #eef0ff;
+		--alt1: #e0e3ff;
+		--alt2: #f5f6ff;
+		--accent: #4f46e5;
+		--on-dark: #c7cbfb;
+		--font: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+		--mono: "Cascadia Code", "Cascadia Mono", Consolas, monospace;
+	}
+
+	* { box-sizing: border-box; margin: 0; padding: 0; }
+	html, body { width: 1600px; height: 1000px; overflow: hidden; }
+
+	body {
+		position: relative;
+		background: var(--bg, var(--soft));
+		color: var(--fg, var(--ink));
+		font-family: var(--font);
+		-webkit-font-smoothing: antialiased;
+	}
+
+	/* The banner's own field: a soft-lit indigo gradient. */
+	body.dark {
+		--fg: #fff; --sub: var(--on-dark); --accent: #c7cbfb; --shadow: rgba(14, 10, 60, 0.55);
+		background:
+			radial-gradient(1200px 700px at 8% 0%, rgba(123, 127, 245, 0.9), transparent 60%),
+			linear-gradient(135deg, #6366f1 0%, #4f46e5 45%, #4338ca 100%);
+	}
+	body.navy { --fg: #fff; --sub: #b9bcf3; --accent: #a5b4fc; --shadow: rgba(0, 0, 0, 0.5); background: var(--navy); }
+
+	/* --------------------------------------------------------------- Words */
+	.words { position: absolute; left: 96px; }
+	.words h1 { font-size: 62px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance; }
+	.words h1 .hl { display: block; color: var(--accent); }
+	.words p { margin-top: 20px; font-size: 25px; line-height: 1.45; color: var(--sub, #3f3d6b); text-wrap: pretty; }
+	.wide .words { top: 74px; width: 1200px; }
+	.wide .words p { max-width: 900px; }
+	.split .words { top: 50%; transform: translateY(-50%); width: 470px; }
+
+	/* -------------------------------------------------------------- Window */
+	.win {
+		position: absolute; background: #fff; border-radius: 16px 16px 0 0; overflow: hidden;
+		box-shadow: 0 0 0 1px rgba(30, 27, 75, 0.1), 0 40px 90px -30px var(--shadow, rgba(30, 27, 75, 0.45));
+	}
+	.win__bar {
+		height: 46px; display: flex; align-items: center; justify-content: center; position: relative;
+		background: #f1f2fb; border-bottom: 1px solid #e1e3f3;
+	}
+	.win__bar::before {
+		content: ""; position: absolute; left: 20px; top: 17px; width: 12px; height: 12px; border-radius: 50%;
+		background: #d8dbef; box-shadow: 20px 0 0 #d8dbef, 40px 0 0 #d8dbef;
+	}
+	.win__url { min-width: 380px; padding: 6px 20px; border-radius: 999px; background: #fff; color: #5b5f86; font-size: 15px; text-align: center; }
+
+	/* ---------------------------------------------------------------- View */
+	.view { position: relative; overflow: hidden; background: #fff; }
+	.view img { position: absolute; display: block; max-width: none; }
+
+	.card {
+		border-radius: 14px;
+		box-shadow: 0 0 0 1px rgba(30, 27, 75, 0.12), 0 30px 70px -20px var(--shadow, rgba(30, 27, 75, 0.5));
+	}
+
+	/* A code panel: real output, set as text. */
+	.code {
+		position: absolute; border-radius: 16px; background: #14123a; color: #d6d8ff; overflow: hidden;
+		font: 19px/1.6 var(--mono); padding: 28px 34px;
+		box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 40px 90px -30px rgba(0, 0, 0, 0.6);
+		white-space: pre;
+	}
+	.code__tab { position: absolute; top: 0; left: 0; right: 0; height: 44px; background: #1d1a4d; color: #9ea2e8; font: 15px/44px var(--font); padding-left: 34px; }
+	.code__body { margin-top: 30px; }
+	.code .k { color: #a5b4fc; }
+	.code .s { color: #f0f1ff; }
+	.code .hl { color: #fde68a; }
+	.code .c { color: #7b7fb8; }
+
+	.chips { position: absolute; display: flex; gap: 12px; flex-wrap: wrap; }
+	.chip { padding: 10px 18px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 19px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="words"><h1></h1><p></p></div>
+<script>
+	window.__ready = false; // The renderer waits for true.
+
+	const SRC = '../screenshots/listing/';
+	const SCALE = 2;
+	const SITE = 'rayetun.com';
+	const ADMIN = { x: 160, y: 32 }; // The gutter and toolbar space the hidden WP menu and admin bar leave.
+
+	/*
+	 * One entry per screenshot, in the readme's caption order.
+	 *   layout 'wide' | 'split';  theme 'dark' | 'navy';  bg 'soft' | 'alt1' | 'alt2'
+	 *   win    { src, url, crop: { x, y, w }, left, top, width, height }
+	 *   cards  [ { src, crop: { x, y, w, h }, left, top, width } ]
+	 *   code   { html, left, top, width, height, tab }
+	 */
+	const SHOTS = [
+		{ layout: 'split', theme: 'dark',
+			title: 'Show who wrote it,|and who checked it',
+			text: 'Every article names its author and its medical reviewer, with their credentials and the date it was last reviewed.',
+			win: { src: 'post-top', url: SITE + '/how-to-read-your-blood-pressure-numbers', crop: { x: 170, y: 210, w: 940 }, left: 620, top: 64, width: 860 },
+			cards: [ { src: 'post-boxes', crop: { x: 30, y: 30, w: 660, h: 440 }, left: 950, top: 612, width: 560 } ] },
+
+		{ layout: 'wide', bg: 'soft',
+			title: 'An author page that proves who they are',
+			text: 'Credentials, profile links and every article they wrote, on a page search engines can read.',
+			win: { src: 'author-page', url: SITE + '/authors/maya-chen', crop: { x: 0, y: 136, w: 1440 } } },
+
+		{ layout: 'wide', bg: 'alt1',
+			title: 'Credentials with the paperwork attached',
+			text: 'Issuing body, licence number, expiry date and a link where anyone can verify it. Expired credentials hide themselves.',
+			win: { src: 'credentials', url: SITE + '/wp-admin/admin.php?page=trustbio-credentials', crop: { x: ADMIN.x, y: ADMIN.y, w: 1440 } } },
+
+		{ layout: 'split', theme: 'navy',
+			title: 'Structured data,|written for you',
+			text: 'TrustBio adds hasCredential, reviewedBy and lastReviewed to your articles, and works alongside Yoast SEO and Rank Math.',
+			code: { tab: 'The JSON-LD TrustBio adds to an article', left: 640, top: 150, width: 864, height: 700, html: 'JSONLD' } },
+
+		{ layout: 'wide', bg: 'alt2',
+			title: 'Four author box layouts',
+			text: 'Classic Byline, Quote Card, Card Simple and Minimal Inline. Use one site-wide, or a different one per article.',
+			win: { src: 'layouts', url: SITE + '/author-box-layouts', crop: { x: 300, y: 380, w: 680 }, height: 680 } },
+
+		{ layout: 'wide', theme: 'dark',
+			title: 'Design the box with a live preview',
+			text: 'Layout, colours, type, avatar and social icons, with the result beside every change.',
+			win: { src: 'box-builder', url: SITE + '/wp-admin/admin.php?page=trustbio-boxes', crop: { x: ADMIN.x, y: ADMIN.y, w: 1280 } } },
+
+		{ layout: 'wide', bg: 'soft',
+			title: 'Pick authors and reviewers as you write',
+			text: 'A sidebar in the block editor: search, drag to reorder, and give each person a role.',
+			win: { src: 'editor', url: SITE + '/wp-admin/post.php?action=edit', crop: { x: 0, y: 0, w: 1440 } } },
+
+		{ layout: 'wide', bg: 'alt1',
+			title: 'Every profile, and what it is missing',
+			text: 'Registered users and guest authors in one list, with a completeness score for each profile.',
+			win: { src: 'authors', url: SITE + '/wp-admin/admin.php?page=trustbio-authors', crop: { x: ADMIN.x, y: ADMIN.y, w: 1440 } } },
+
+		{ layout: 'wide', theme: 'navy',
+			title: 'See what has been reviewed',
+			text: 'How many articles carry a review date, the latest reviews, and a setup checklist.',
+			win: { src: 'dashboard', url: SITE + '/wp-admin/admin.php?page=trustbio', crop: { x: ADMIN.x, y: ADMIN.y, w: 1280 } } },
+
+		{ layout: 'wide', bg: 'alt2',
+			title: 'Your roles, your labels',
+			text: 'Writer, Medical Reviewer, Fact-checker: name each role, set its label, and choose whether it is an author or reviewedBy in the schema.',
+			win: { src: 'categories', url: SITE + '/wp-admin/admin.php?page=trustbio-categories', crop: { x: ADMIN.x, y: ADMIN.y, w: 1280 } } },
+	];
+
+	function view( RAW, src, crop, width, height ) {
+		const [ rw, rh ] = RAW[ src ];
+		const cw = crop.w || rw - crop.x;
+		const k = width / cw;
+		const el = document.createElement( 'div' );
+		el.className = 'view';
+		el.style.width = width + 'px';
+		el.style.height = ( height || Math.round( ( rh - crop.y ) * k ) ) + 'px';
+		const img = document.createElement( 'img' );
+		img.src = SRC + src + '.png';
+		img.alt = '';
+		img.style.width = rw * k + 'px';
+		img.style.left = -crop.x * k + 'px';
+		img.style.top = -crop.y * k + 'px';
+		el.appendChild( img );
+		return el;
+	}
+
+	function sizes( shot ) {
+		const srcs = new Set( [ shot.win && shot.win.src, ...( shot.cards || [] ).map( ( c ) => c.src ) ].filter( Boolean ) );
+		return Promise.all( [ ...srcs ].map( ( src ) => new Promise( ( resolve ) => {
+			const img = new Image();
+			img.onload = () => resolve( [ src, [ img.naturalWidth / SCALE, img.naturalHeight / SCALE ] ] );
+			img.onerror = () => { console.error( 'missing capture', src ); resolve( [ src, [ 1440, 1000 ] ] ); };
+			img.src = SRC + src + '.png';
+		} ) ) ).then( Object.fromEntries );
+	}
+
+	// The article's real JSON-LD, trimmed to the lines that matter, coloured.
+	async function jsonld() {
+		const raw = await fetch( SRC + 'jsonld.json' ).then( ( r ) => r.json() ).catch( () => null );
+		if ( ! raw ) return '';
+		const art = JSON.parse( raw[ 0 ] );
+		const page = JSON.parse( raw[ 1 ] || '{}' );
+		const a = art.author || {};
+		const cred = ( a.hasCredential || [] )[ 0 ] || {};
+		const rev = Array.isArray( art.reviewedBy ) ? art.reviewedBy[ 0 ] : ( art.reviewedBy || {} );
+		const esc = ( s ) => String( s ).replace( /&/g, '&amp;' ).replace( /</g, '&lt;' );
+		const k = ( s ) => '<span class="k">"' + s + '"</span>';
+		const s = ( v ) => '<span class="s">"' + esc( v ) + '"</span>';
+		const h = ( v ) => '<span class="hl">"' + esc( v ) + '"</span>';
+		return [
+			'{',
+			'  ' + k( '@type' ) + ': ' + s( art[ '@type' ] ) + ',',
+			'  ' + k( 'author' ) + ': {',
+			'    ' + k( 'name' ) + ': ' + s( a.name ) + ',',
+			'    ' + k( 'jobTitle' ) + ': ' + s( a.jobTitle ) + ',',
+			'    ' + k( '<span class="hl">hasCredential</span>' ) + ': [{',
+			'      ' + k( 'name' ) + ': ' + s( cred.name ) + ',',
+			'      ' + k( 'recognizedBy' ) + ': ' + s( ( cred.recognizedBy || {} ).name ) + ',',
+			'      ' + k( 'expires' ) + ': ' + s( cred.expires ),
+			'    }, <span class="c">…</span>],',
+			'    ' + k( 'sameAs' ) + ': [' + s( ( a.sameAs || [] )[ 1 ] || ( a.sameAs || [] )[ 0 ] || '' ) + ', <span class="c">…</span>]',
+			'  },',
+			'  ' + k( '<span class="hl">reviewedBy</span>' ) + ': {',
+			'    ' + k( 'name' ) + ': ' + s( rev.name || '' ) + ',',
+			'    ' + k( 'jobTitle' ) + ': ' + s( rev.jobTitle || '' ),
+			'  }',
+			'}',
+			'',
+			'{ ' + k( '@type' ) + ': ' + s( page[ '@type' ] || 'WebPage' ) + ',',
+			'  ' + k( '<span class="hl">lastReviewed</span>' ) + ': ' + h( page.lastReviewed || '' ) + ' }',
+		].join( '\n' );
+	}
+
+	( async () => {
+		const n = Math.max( 1, Math.min( SHOTS.length, parseInt( location.hash.slice( 1 ), 10 ) || 1 ) );
+		const shot = SHOTS[ n - 1 ];
+		document.body.classList.add( shot.layout );
+		if ( shot.theme ) document.body.classList.add( shot.theme );
+		if ( shot.bg ) document.body.style.setProperty( '--bg', `var(--${ shot.bg })` );
+		const [ line1, line2 ] = shot.title.split( '|' );
+		const h1 = document.querySelector( '.words h1' );
+		h1.textContent = line1;
+		if ( line2 ) { const hl = document.createElement( 'span' ); hl.className = 'hl'; hl.textContent = line2; h1.appendChild( hl ); }
+		document.querySelector( '.words p' ).textContent = shot.text;
+
+		const [ RAW ] = await Promise.all( [ sizes( shot ), document.fonts.ready ] );
+
+		if ( shot.win ) {
+			const w = shot.win;
+			const wide = shot.layout === 'wide';
+			const words = document.querySelector( '.words' ).getBoundingClientRect();
+			const width = wide ? ( w.height ? 760 : 1408 ) : w.width;
+			const left = wide ? ( w.height ? Math.round( ( 1600 - width ) / 2 ) : 96 ) : w.left;
+			const top = wide ? Math.max( 262, Math.round( words.bottom + 38 ) ) : w.top;
+			const win = document.createElement( 'div' );
+			win.className = 'win';
+			Object.assign( win.style, { left: left + 'px', top: top + 'px', width: width + 'px' } );
+			win.innerHTML = '<div class="win__bar"><span class="win__url"></span></div>';
+			win.querySelector( '.win__url' ).textContent = w.url;
+			const h = w.height ? Math.min( w.height, 1000 - top - 46 - 40 ) : 1000 - top - 46 + 40;
+			if ( w.height ) win.style.borderRadius = '16px';
+			win.appendChild( view( RAW, w.src, w.crop, width, h ) );
+			document.body.appendChild( win );
+		}
+
+		( shot.cards || [] ).forEach( ( c ) => {
+			const k = c.width / c.crop.w;
+			const card = view( RAW, c.src, c.crop, c.width, Math.round( c.crop.h * k ) );
+			card.classList.add( 'card' );
+			Object.assign( card.style, { position: 'absolute', left: c.left + 'px', top: c.top + 'px' } );
+			document.body.appendChild( card );
+		} );
+
+		if ( shot.code ) {
+			const c = shot.code;
+			const el = document.createElement( 'div' );
+			el.className = 'code';
+			Object.assign( el.style, { left: c.left + 'px', top: c.top + 'px', width: c.width + 'px', height: c.height + 'px' } );
+			el.innerHTML = '<div class="code__tab"></div><div class="code__body"></div>';
+			el.querySelector( '.code__tab' ).textContent = c.tab;
+			el.querySelector( '.code__body' ).innerHTML = c.html === 'JSONLD' ? await jsonld() : c.html;
+			document.body.appendChild( el );
+		}
+
+		await Promise.all( [ ...document.images ].map( ( i ) => i.decode().catch( () => {} ) ) );
+		window.__ready = true;
+	} )();
+</script>
+</body>
+</html>
