@@ -433,6 +433,7 @@ function trustbio_demo_seed() {
 	);
 
 	$first_post = 0;
+	$cards      = array();
 	foreach ( $articles as $a ) {
 		$found = get_page_by_path( $a['slug'], OBJECT, 'post' );
 		if ( $found ) {
@@ -482,6 +483,7 @@ function trustbio_demo_seed() {
 		if ( 'byline' !== $a['box'] && ! empty( $boxes[ $a['box'] ] ) ) {
 			update_post_meta( $pid, '_trustbio_box_id', $boxes[ $a['box'] ] );
 		}
+		$cards[] = array( 'id' => (int) $pid, 'people' => $a['people'] );
 	}
 
 	// ------------------------------------------------------------------ pages
@@ -503,41 +505,179 @@ function trustbio_demo_seed() {
 	}
 	$layouts_id = trustbio_demo_page( 'author-box-layouts', 'Author box layouts', $layouts );
 
-	$author_url = home_url( '/authors/maya-chen/' );
-	$start      = trustbio_demo_p( 'Northwind Health is a sample publication built to show what TrustBio does. Six fictional experts, six articles, each with a named author, a named reviewer, verified credentials and a last-reviewed date.' );
-	$start     .= trustbio_demo_h( 'What to look at' );
-	$items      = array(
-		'<a href="' . esc_url( set_url_scheme( get_permalink( $first_post ), 'https' ) ) . '">Read an article</a>: the byline, the "Medically reviewed by" bar and the author box at the end',
-		'<a href="' . esc_url( set_url_scheme( $author_url, 'https' ) ) . '">Open an author page</a>: credentials, profile links and every article they wrote or reviewed',
-		'<a href="' . esc_url( set_url_scheme( get_permalink( $layouts_id ), 'https' ) ) . '">Compare the four author box layouts</a>',
+	$https     = static function ( $url ) {
+		return esc_url( set_url_scheme( $url, 'https' ) );
+	};
+	$first_url = $first_post ? $https( get_permalink( $first_post ) ) : $https( home_url( '/' ) );
+
+	// The people on a post, as "By A and B · Medically reviewed by C".
+	$credit = static function ( $people ) use ( $author ) {
+		$by  = array();
+		$rev = array();
+		foreach ( $people as $who ) {
+			$a = isset( $author[ $who[0] ] ) ? trustbio_get_author( $author[ $who[0] ] ) : null;
+			if ( ! $a ) {
+				continue;
+			}
+			$name = '<strong>' . esc_html( $a->display_name ) . '</strong>';
+			if ( 'author' === $who[1] ) {
+				$by[] = $name;
+			} else {
+				$rev[ 'medical-reviewer' === $who[1] ? 'Medically reviewed by' : 'Fact-checked by' ][] = $name;
+			}
+		}
+		$parts = $by ? array( 'By ' . implode( ' and ', $by ) ) : array();
+		foreach ( $rev as $label => $names ) {
+			$parts[] = $label . ' ' . implode( ' and ', $names );
+		}
+		return implode( ' <span aria-hidden="true">·</span> ', $parts );
+	};
+
+	// Hero: what TrustBio is, with a real author box beside it.
+	$hero_text = trustbio_demo_p( 'TrustBio live demo', 'tb-eyebrow' )
+		. trustbio_demo_h( 'Show readers who wrote it, who checked it, and why they are qualified.', 1 )
+		. trustbio_demo_p( 'Northwind Health is a sample publication with six fictional experts. The bylines, review dates, credential badges and author pages on this site all come from TrustBio, the free plugin you are trying.', 'tb-lede' )
+		. trustbio_demo_buttons(
+			$public
+				? array( array( 'Read an article', $first_url ), array( 'Get TrustBio free', 'https://wordpress.org/plugins/trustbio/', true ) )
+				: array( array( 'Read an article', $first_url ), array( 'Open the TrustBio admin', $https( admin_url( 'admin.php?page=trustbio' ) ), true ) )
+		);
+	$hero_box  = $maya ? trustbio_demo_group(
+		trustbio_demo_p( 'What readers see at the end of an article', 'tb-demo-card__label' )
+			. "<!-- wp:shortcode -->\n[trustbio id=\"{$maya}\" box=\"Classic Byline\"]\n<!-- /wp:shortcode -->\n\n",
+		'tb-demo-card'
+	) : '';
+	$start = trustbio_demo_group( trustbio_demo_columns( array( $hero_text, $hero_box ), 'tb-hero__cols' ), 'tb-hero', 'full' );
+
+	// What it adds.
+	$features = array(
+		array( 'Real bylines', 'Named authors with a photo, job title and bio, on any post type. Several authors per article, each with a role.' ),
+		array( 'A review bar', '"Medically reviewed by" a named expert, with the date, above the article. The label follows the reviewer\'s role.' ),
+		array( 'Credential badges', 'Licences and degrees with the issuer, licence number, expiry date and a link where readers can verify them.' ),
+		array( 'Structured data', 'Person schema with hasCredential, plus reviewedBy and lastReviewed on the article, for search engines to read.' ),
 	);
-	if ( ! $public ) {
-		$items[] = '<a href="' . esc_url( set_url_scheme( admin_url( 'admin.php?page=trustbio-credentials&author_id=' . $maya ), 'https' ) ) . '">Add a credential</a> to an author, then reload their article';
-		$items[] = '<a href="' . esc_url( set_url_scheme( admin_url( 'admin.php?page=trustbio-boxes' ), 'https' ) ) . '">Design an author box</a> with a live preview';
-		$items[] = '<a href="' . esc_url( set_url_scheme( admin_url( 'post.php?post=' . $first_post . '&action=edit' ), 'https' ) ) . '">Edit an article</a> and change its authors and reviewers in the sidebar';
+	$grid = '';
+	foreach ( $features as $i => $f ) {
+		$grid .= trustbio_demo_group(
+			trustbio_demo_p( (string) ( $i + 1 ), 'tb-feature__num' ) . trustbio_demo_h( $f[0], 3 ) . trustbio_demo_p( esc_html( $f[1] ) ),
+			'tb-feature'
+		);
 	}
-	$start   .= '<!-- wp:list --><ul class="wp-block-list">';
-	foreach ( $items as $item ) {
-		$start .= '<!-- wp:list-item --><li>' . $item . '</li><!-- /wp:list-item -->';
+	$start .= trustbio_demo_group(
+		trustbio_demo_p( 'What TrustBio adds', 'tb-eyebrow' )
+			. trustbio_demo_h( 'Expertise your readers can check' )
+			. trustbio_demo_p( 'Health, finance and legal content is judged on who stands behind it. TrustBio puts those people on the page, and in the page source.', 'tb-intro' )
+			. trustbio_demo_grid( $grid, '15rem' ),
+		'tb-section',
+		'full',
+		'features'
+	);
+
+	// The articles, each with its byline and reviewer.
+	$grid = '';
+	foreach ( $cards as $c ) {
+		$url   = $https( get_permalink( $c['id'] ) );
+		$cats  = get_the_category( $c['id'] );
+		$thumb = (int) get_post_thumbnail_id( $c['id'] );
+		$img   = $thumb ? wp_get_attachment_image_url( $thumb, 'medium_large' ) : '';
+		$inner = $img ? trustbio_demo_image( set_url_scheme( $img, 'https' ), (string) get_post_meta( $thumb, '_wp_attachment_image_alt', true ), 'tb-card__img', $url, $thumb ) : '';
+		$inner .= trustbio_demo_p( $cats ? esc_html( $cats[0]->name ) : 'Article', 'tb-card__cat' )
+			. trustbio_demo_h( '<a href="' . $url . '">' . esc_html( get_the_title( $c['id'] ) ) . '</a>', 3, 'tb-card__title' )
+			. trustbio_demo_p( $credit( $c['people'] ), 'tb-card__meta' );
+		$grid .= trustbio_demo_group( $inner, 'tb-card' );
 	}
-	$start   .= '</ul><!-- /wp:list -->' . "\n\n";
-	$start   .= trustbio_demo_p( 'View the page source of any article to see the <code>hasCredential</code>, <code>reviewedBy</code> and <code>lastReviewed</code> structured data TrustBio adds.' );
+	$start .= trustbio_demo_group(
+		trustbio_demo_p( 'Six sample articles', 'tb-eyebrow' )
+			. trustbio_demo_h( 'Open any article' )
+			. trustbio_demo_p( 'Each one has the review bar at the top and the author boxes at the end. Some use the "Minimal Line" bar or a different box layout, so you can compare them.', 'tb-intro' )
+			. trustbio_demo_grid( $grid, '17rem', 3 ),
+		'tb-section tb-section--tint',
+		'full',
+		'articles'
+	);
+
+	// The people.
+	$roles = array( 'author' => 'Author', 'medical-reviewer' => 'Medical reviewer', 'reviewer' => 'Fact-checker' );
+	$grid  = '';
+	foreach ( $people as $slug => $person ) {
+		$a = isset( $author[ $slug ] ) ? trustbio_get_author( $author[ $slug ] ) : null;
+		if ( ! $a ) {
+			continue;
+		}
+		$url    = $https( trustbio_get_author_url( $a ) );
+		$avatar = trustbio_get_avatar_url( $a, 192 );
+		$inner  = $avatar ? trustbio_demo_image( set_url_scheme( $avatar, 'https' ), '', 'tb-expert__photo', $url ) : '';
+		$inner .= trustbio_demo_h( '<a href="' . $url . '">' . esc_html( $person['name'] ) . '</a>', 3, 'tb-expert__name' )
+			. trustbio_demo_p( esc_html( $person['title'] ), 'tb-expert__title' )
+			. trustbio_demo_p( '<span>' . esc_html( $person['creds'] ) . '</span> <span>' . esc_html( $roles[ $person['cat'] ] ) . '</span>', 'tb-expert__tags' );
+		$grid  .= trustbio_demo_group( $inner, 'tb-expert' );
+	}
+	$start .= trustbio_demo_group(
+		trustbio_demo_p( 'Authors and reviewers', 'tb-eyebrow' )
+			. trustbio_demo_h( 'Meet the experts' )
+			. trustbio_demo_p( 'Every name opens an author page: credentials, profile links, and the articles the person wrote and reviewed, listed apart. None of them needs a WordPress login.', 'tb-intro' )
+			. trustbio_demo_grid( $grid, '16rem', 3 ),
+		'tb-section',
+		'full',
+		'experts'
+	);
+
+	// Layouts, with one rendered.
+	$samuel = isset( $author['samuel-okafor'] ) ? $author['samuel-okafor'] : 0;
+	$text   = trustbio_demo_p( 'Four layouts', 'tb-eyebrow' )
+		. trustbio_demo_h( 'An author box that fits your theme' )
+		. trustbio_demo_p( 'Classic Byline, Quote Card, Card Simple and Minimal Inline. Colours, sizes, the photo and every section can be changed, with a live preview while you work.' )
+		. trustbio_demo_buttons( array( array( 'Compare the four layouts', $https( get_permalink( $layouts_id ) ) ) ) );
+	$box    = $samuel ? trustbio_demo_group( "<!-- wp:shortcode -->\n[trustbio id=\"{$samuel}\" box=\"Quote Card\"]\n<!-- /wp:shortcode -->\n\n", 'tb-demo-card' ) : '';
+	$start .= trustbio_demo_group( trustbio_demo_columns( array( $text, $box ), 'tb-split' ), 'tb-section tb-section--soft', 'full', 'layouts' );
+
+	// Next steps: the admin here, the plugin page on a public site.
 	if ( $public ) {
-		// A real URL, unlike Playground's, can go through Google's own test.
 		$test   = 'https://search.google.com/test/rich-results?url=' . rawurlencode( set_url_scheme( get_permalink( $first_post ), 'https' ) );
-		$start .= trustbio_demo_p( '<a href="' . esc_url( $test ) . '">Run an article through Google\'s Rich Results Test</a> to see the same data as Google reads it.' );
-		$start .= '<!-- wp:buttons --><div class="wp-block-buttons">'
-			. '<!-- wp:button --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="https://wordpress.org/plugins/trustbio/">Get TrustBio free</a></div><!-- /wp:button -->'
-			. '<!-- wp:button {"className":"is-style-outline"} --><div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="https://wordpress.org/plugins/trustbio/?preview=1">Try the admin in your browser</a></div><!-- /wp:button -->'
-			. '</div><!-- /wp:buttons -->' . "\n\n";
-		$start .= trustbio_demo_p( '<em>The people, credentials and articles on this site are fictional, and nothing here is medical, financial or legal advice.</em>' );
+		$start .= trustbio_demo_group(
+			trustbio_demo_h( 'Add it to your own site' )
+				. trustbio_demo_p( 'TrustBio is free on WordPress.org. You can also <a href="' . esc_url( $test ) . '">run an article through Google\'s Rich Results Test</a> to see the structured data as Google reads it.', 'tb-intro' )
+				. trustbio_demo_buttons( array( array( 'Get TrustBio free', 'https://wordpress.org/plugins/trustbio/' ), array( 'Try the admin in your browser', 'https://wordpress.org/plugins/trustbio/?preview=1', true ) ) ),
+			'tb-section tb-cta',
+			'full'
+		);
+	} else {
+		$tries = array(
+			array( 'Add a credential', 'Give Dr. Maya Chen a new badge, then reload her article to see it in the box and the schema.', admin_url( 'admin.php?page=trustbio-credentials&author_id=' . $maya ) ),
+			array( 'Design an author box', 'Change the layout, colours and sections, and watch the live preview update.', admin_url( 'admin.php?page=trustbio-boxes' ) ),
+			array( 'Assign authors to a post', 'Open an article in the editor and change its authors and reviewer in the sidebar.', admin_url( 'post.php?post=' . $first_post . '&action=edit' ) ),
+			array( 'Add an author', 'Create a guest author with no WordPress account, or link one to an existing user.', admin_url( 'admin.php?page=trustbio-authors' ) ),
+		);
+		$grid  = '';
+		foreach ( $tries as $t ) {
+			$grid .= trustbio_demo_group(
+				trustbio_demo_h( '<a href="' . $https( $t[2] ) . '">' . esc_html( $t[0] ) . '</a>', 3 ) . trustbio_demo_p( esc_html( $t[1] ) ),
+				'tb-try'
+			);
+		}
+		$start .= trustbio_demo_group(
+			trustbio_demo_p( 'You are logged in as an admin', 'tb-eyebrow' )
+				. trustbio_demo_h( 'Now try it yourself' )
+				. trustbio_demo_p( 'Nothing you change here is saved anywhere else, so go ahead. Then view the page source of any article to find the <code>hasCredential</code>, <code>reviewedBy</code> and <code>lastReviewed</code> data.', 'tb-intro' )
+				. trustbio_demo_grid( $grid, '15rem' ),
+			'tb-section tb-cta',
+			'full',
+			'try'
+		);
 	}
+
 	$start_id = trustbio_demo_page( 'start-here', 'Northwind Health: a TrustBio demo', $start );
 
 	if ( $start_id ) {
 		update_option( 'show_on_front', 'page' );
 		update_option( 'page_on_front', $start_id );
+		// The page is its own hero: no theme title above it.
+		if ( wp_is_block_theme() && get_block_template( get_stylesheet() . '//page-no-title' ) ) {
+			update_post_meta( $start_id, '_wp_page_template', 'page-no-title' );
+		}
 	}
+
+	trustbio_demo_site_chrome( $public, $https( home_url( '/' ) ), $https( get_permalink( $layouts_id ) ), $https( home_url( '/authors/maya-chen/' ) ) );
 
 	// Skip the block editor's welcome guide.
 	foreach ( get_users( array( 'role' => 'administrator', 'fields' => 'ID' ) ) as $uid ) {
@@ -650,19 +790,310 @@ function trustbio_demo_body( $lines ) {
 /**
  * Paragraph block.
  *
- * @param string $html Inner HTML.
+ * @param string $html  Inner HTML.
+ * @param string $class Optional class.
  * @return string
  */
-function trustbio_demo_p( $html ) {
+function trustbio_demo_p( $html, $class = '' ) {
+	if ( $class ) {
+		return '<!-- wp:paragraph ' . wp_json_encode( array( 'className' => $class ) ) . " -->\n<p class=\"" . esc_attr( $class ) . "\">{$html}</p>\n<!-- /wp:paragraph -->\n\n";
+	}
 	return "<!-- wp:paragraph -->\n<p>{$html}</p>\n<!-- /wp:paragraph -->\n\n";
 }
 
 /**
- * Heading block (h2).
+ * Heading block.
  *
- * @param string $text Heading text.
+ * @param string $html  Inner HTML.
+ * @param int    $level 1 to 6.
+ * @param string $class Optional class.
  * @return string
  */
-function trustbio_demo_h( $text ) {
-	return "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">{$text}</h2>\n<!-- /wp:heading -->\n\n";
+function trustbio_demo_h( $html, $level = 2, $class = '' ) {
+	$attrs = array();
+	if ( 2 !== $level ) {
+		$attrs['level'] = $level;
+	}
+	if ( $class ) {
+		$attrs['className'] = $class;
+	}
+	$open = $attrs ? '<!-- wp:heading ' . wp_json_encode( $attrs ) . ' -->' : '<!-- wp:heading -->';
+	return "{$open}\n<h{$level} class=\"wp-block-heading" . ( $class ? ' ' . esc_attr( $class ) : '' ) . "\">{$html}</h{$level}>\n<!-- /wp:heading -->\n\n";
+}
+
+/**
+ * Group block. Its look comes from the demo stylesheet, keyed on the class.
+ *
+ * @param string $inner  Inner blocks.
+ * @param string $class  Class.
+ * @param string $align  '' or 'full' / 'wide'.
+ * @param string $anchor Optional id.
+ * @return string
+ */
+function trustbio_demo_group( $inner, $class, $align = '', $anchor = '' ) {
+	$attrs = array();
+	if ( $anchor ) {
+		$attrs['anchor'] = $anchor;
+	}
+	if ( $align ) {
+		$attrs['align'] = $align;
+	}
+	$attrs['className'] = $class;
+	$attrs['layout']    = array( 'type' => $align ? 'constrained' : 'default' );
+	$classes            = 'wp-block-group' . ( $align ? ' align' . $align : '' ) . ' ' . $class;
+	return '<!-- wp:group ' . wp_json_encode( $attrs ) . " -->\n<div" . ( $anchor ? ' id="' . esc_attr( $anchor ) . '"' : '' ) . ' class="' . esc_attr( $classes ) . "\">{$inner}</div>\n<!-- /wp:group -->\n\n";
+}
+
+/**
+ * A wide group laid out as a responsive grid.
+ *
+ * @param string $inner Inner blocks.
+ * @param string $min   Minimum column width.
+ * @param int    $max   Most columns, or 0 for as many as fit.
+ * @return string
+ */
+function trustbio_demo_grid( $inner, $min, $max = 0 ) {
+	$attrs = array(
+		'align'     => 'wide',
+		'className' => 'tb-grid',
+		'layout'    => $max ? array( 'type' => 'grid', 'columnCount' => $max, 'minimumColumnWidth' => $min ) : array( 'type' => 'grid', 'minimumColumnWidth' => $min ),
+	);
+	return '<!-- wp:group ' . wp_json_encode( $attrs ) . " -->\n<div class=\"wp-block-group alignwide tb-grid\">{$inner}</div>\n<!-- /wp:group -->\n\n";
+}
+
+/**
+ * Wide two-column row.
+ *
+ * @param string[] $cols  Inner blocks per column.
+ * @param string   $class Class.
+ * @return string
+ */
+function trustbio_demo_columns( $cols, $class ) {
+	$out = '<!-- wp:columns ' . wp_json_encode( array( 'verticalAlignment' => 'center', 'align' => 'wide', 'className' => $class ) ) . " -->\n<div class=\"wp-block-columns are-vertically-aligned-center alignwide " . esc_attr( $class ) . '">';
+	foreach ( $cols as $col ) {
+		$out .= "<!-- wp:column {\"verticalAlignment\":\"center\"} -->\n<div class=\"wp-block-column is-vertically-aligned-center\">{$col}</div>\n<!-- /wp:column -->\n\n";
+	}
+	return $out . "</div>\n<!-- /wp:columns -->\n\n";
+}
+
+/**
+ * Buttons block. Each button: array( label, escaped url, outline? ).
+ *
+ * @param array $buttons Buttons.
+ * @return string
+ */
+function trustbio_demo_buttons( $buttons ) {
+	$out = '<!-- wp:buttons --><div class="wp-block-buttons">';
+	foreach ( $buttons as $b ) {
+		$outline = ! empty( $b[2] );
+		$out    .= ( $outline ? '<!-- wp:button {"className":"is-style-outline"} --><div class="wp-block-button is-style-outline">' : '<!-- wp:button --><div class="wp-block-button">' )
+			. '<a class="wp-block-button__link wp-element-button" href="' . $b[1] . '">' . esc_html( $b[0] ) . '</a></div><!-- /wp:button -->';
+	}
+	return $out . '</div><!-- /wp:buttons -->' . "\n\n";
+}
+
+/**
+ * Linked image block.
+ *
+ * @param string $src   Image URL.
+ * @param string $alt   Alt text.
+ * @param string $class Class.
+ * @param string $href  Escaped link.
+ * @param int    $id    Attachment id, or 0.
+ * @return string
+ */
+function trustbio_demo_image( $src, $alt, $class, $href, $id = 0 ) {
+	$attrs = $id ? array( 'id' => $id, 'linkDestination' => 'custom', 'className' => $class ) : array( 'linkDestination' => 'custom', 'className' => $class );
+	return '<!-- wp:image ' . wp_json_encode( $attrs ) . ' --><figure class="wp-block-image ' . esc_attr( $class ) . '"><a href="' . $href . '"><img src="' . esc_url( $src ) . '" alt="' . esc_attr( $alt ) . '"' . ( $id ? ' class="wp-image-' . (int) $id . '"' : '' ) . '/></a></figure><!-- /wp:image -->' . "\n\n";
+}
+
+/**
+ * Header, footer and styles for the demo, in a block theme. A theme part is
+ * replaced only while it is still the theme's own, so a site owner's edits in
+ * the Site Editor are never overwritten.
+ *
+ * @param bool   $public  Public demo site rather than Live Preview.
+ * @param string $home    Escaped home URL.
+ * @param string $layouts Escaped layouts page URL.
+ * @param string $profile Escaped author page URL.
+ * @return void
+ */
+function trustbio_demo_site_chrome( $public, $home, $layouts, $profile ) {
+	$css = trustbio_demo_css();
+	if ( false === strpos( (string) wp_get_custom_css(), '/* trustbio-demo */' ) ) {
+		wp_update_custom_css_post( trim( wp_get_custom_css() . "\n" . $css ) );
+	}
+	if ( ! wp_is_block_theme() ) {
+		return;
+	}
+	$theme = get_stylesheet();
+
+	$links = array(
+		array( 'Articles', $home . '#articles' ),
+		array( 'Experts', $home . '#experts' ),
+		array( 'Author boxes', $layouts ),
+		array( 'An author page', $profile ),
+	);
+	$nav = '';
+	foreach ( $links as $l ) {
+		$nav .= '<!-- wp:navigation-link ' . wp_json_encode( array( 'label' => $l[0], 'url' => html_entity_decode( $l[1] ), 'kind' => 'custom', 'isTopLevelLink' => true ) ) . ' /-->';
+	}
+	$nav_id = wp_insert_post(
+		array(
+			'post_type'    => 'wp_navigation',
+			'post_status'  => 'publish',
+			'post_title'   => 'Demo menu',
+			'post_content' => wp_slash( $nav ),
+		)
+	);
+	$nav_block = ( $nav_id && ! is_wp_error( $nav_id ) )
+		? '<!-- wp:navigation ' . wp_json_encode( array( 'ref' => (int) $nav_id, 'overlayMenu' => 'mobile', 'className' => 'tb-nav', 'layout' => array( 'type' => 'flex', 'justifyContent' => 'right' ) ) ) . ' /-->'
+		: '';
+	$cta = $public
+		? array( 'Get TrustBio free', 'https://wordpress.org/plugins/trustbio/' )
+		: array( 'Open the admin', esc_url( set_url_scheme( admin_url( 'admin.php?page=trustbio' ), 'https' ) ) );
+
+	$header = '<!-- wp:group {"align":"full","className":"tb-header","layout":{"type":"constrained"}} -->' . "\n"
+		. '<div class="wp-block-group alignfull tb-header"><!-- wp:group {"align":"wide","className":"tb-header__row","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"space-between"}} -->' . "\n"
+		. '<div class="wp-block-group alignwide tb-header__row"><!-- wp:group {"className":"tb-header__brand","layout":{"type":"flex","flexWrap":"nowrap"}} -->' . "\n"
+		. '<div class="wp-block-group tb-header__brand"><!-- wp:site-title {"level":0} /--><!-- wp:site-tagline /--></div>' . "\n<!-- /wp:group -->\n\n"
+		. '<!-- wp:group {"className":"tb-header__menu","layout":{"type":"flex","flexWrap":"nowrap"}} -->' . "\n"
+		. '<div class="wp-block-group tb-header__menu">' . $nav_block . trustbio_demo_buttons( array( $cta ) ) . "</div>\n<!-- /wp:group --></div>\n<!-- /wp:group --></div>\n<!-- /wp:group -->";
+
+	$footer = trustbio_demo_group(
+		trustbio_demo_group(
+			trustbio_demo_group(
+				trustbio_demo_p( 'Northwind Health', 'tb-footer__brand' )
+				. trustbio_demo_p( 'A sample publication made to show TrustBio: authors, medical reviewers, credentials and review dates for WordPress.' ),
+				'tb-footer__about'
+			)
+			. trustbio_demo_p(
+				'<a href="https://wordpress.org/plugins/trustbio/">TrustBio on WordPress.org</a>'
+				. '<a href="https://wordpress.org/support/plugin/trustbio/">Support forum</a>'
+				. '<a href="https://rayetun.com/">Made by RayEtun</a>',
+				'tb-footer__links'
+			),
+			'tb-footer__row',
+			'wide'
+		)
+		. trustbio_demo_p( 'The people, credentials and articles on this site are fictional. Nothing here is medical, financial or legal advice.', 'tb-footer__note' ),
+		'tb-footer',
+		'full'
+	);
+
+	// Ipsum pins a search button to the bottom of every page; the demo has nothing to search.
+	$parts = array(
+		'header'     => array( $header, 'header' ),
+		'footer'     => array( $footer, 'footer' ),
+		'search-bar' => array( '<!-- wp:group {"layout":{"type":"default"}} -->' . "\n" . '<div class="wp-block-group"></div>' . "\n<!-- /wp:group -->", 'uncategorized' ),
+	);
+	foreach ( $parts as $slug => $part ) {
+		$current = get_block_template( $theme . '//' . $slug, 'wp_template_part' );
+		if ( ! $current || 'theme' !== $current->source ) {
+			continue;
+		}
+		$id = wp_insert_post(
+			array(
+				'post_type'    => 'wp_template_part',
+				'post_status'  => 'publish',
+				'post_name'    => $slug,
+				'post_title'   => ucwords( str_replace( '-', ' ', $slug ) ),
+				'post_content' => wp_slash( $part[0] ),
+			)
+		);
+		if ( $id && ! is_wp_error( $id ) ) {
+			wp_set_object_terms( $id, $theme, 'wp_theme' );
+			wp_set_object_terms( $id, $part[1], 'wp_template_part_area' );
+		}
+	}
+}
+
+/**
+ * The demo's stylesheet, saved as the site's Additional CSS. Only the demo's
+ * own tb- classes are styled, in the colours of the TrustBio banner.
+ *
+ * @return string
+ */
+function trustbio_demo_css() {
+	return <<<'CSS'
+/* trustbio-demo */
+:root{--tb-ink:#1e1b4b;--tb-indigo:#4f46e5;--tb-soft:#eef0ff;--tb-tint:#f6f7ff;--tb-line:#e1e3f3;--tb-muted:#4b4f7a}
+.tb-header{position:sticky;top:var(--wp-admin--admin-bar--height,0);z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--tb-line);padding:14px 24px!important;margin:0!important}
+.tb-header__row{gap:24px;align-items:center}
+.tb-header__brand{gap:12px;align-items:center}
+.tb-header .wp-block-site-title{font-size:1.15rem;font-weight:700;letter-spacing:-.01em;margin:0}
+.tb-header .wp-block-site-title a{color:var(--tb-ink);text-decoration:none}
+.tb-header .wp-block-site-tagline{font-size:.75rem;font-weight:600;color:#4338ca;background:var(--tb-soft);padding:3px 10px;border-radius:999px;margin:0;white-space:nowrap}
+.tb-header__menu{gap:28px;align-items:center}
+.tb-nav{font-size:.95rem}
+.tb-nav a{color:var(--tb-ink)}
+.tb-nav a:hover{color:var(--tb-indigo)}
+.tb-header .wp-block-button__link{background:var(--tb-indigo);color:#fff;border-radius:999px;padding:.6em 1.2em;font-size:.9rem;font-weight:600;white-space:nowrap}
+body.home main.wp-block-group,body.home main .wp-block-post-content,body.home main > .wp-block-group{padding:0!important;margin:0!important}
+body.home main .alignfull[class*="tb-"]{margin-left:0!important;margin-right:0!important;max-width:none!important;width:100%}
+body:not(.home) .tb-header{margin-bottom:var(--wp--preset--spacing--60,48px)!important}
+.tb-hero{background:radial-gradient(1200px 500px at 85% -10%,rgba(129,140,248,.45),transparent 60%),linear-gradient(135deg,#1e1b4b 0%,#312e81 55%,#4338ca 100%);color:#fff;padding:clamp(56px,8vw,112px) 24px!important;margin:0!important}
+.tb-hero__cols{gap:56px!important}
+.tb-hero h1{color:#fff;font-size:clamp(2.1rem,4.2vw,3.5rem);line-height:1.08;letter-spacing:-.025em;margin:0 0 22px;text-wrap:balance}
+.tb-hero .tb-lede{font-size:1.15rem;line-height:1.65;color:#d6d9ff;margin:0 0 32px;max-width:34em}
+.tb-eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.75rem!important;font-weight:700;color:var(--tb-indigo);margin:0 0 12px!important}
+.tb-hero .tb-eyebrow{color:#a5b4fc}
+.tb-hero .wp-block-buttons,.tb-section .wp-block-buttons{gap:12px}
+.tb-hero .wp-block-button__link,.tb-section .wp-block-button__link{border-radius:999px;padding:.85em 1.6em;font-weight:600;font-size:1rem}
+.tb-hero .wp-block-button__link{background:#fff;color:var(--tb-ink)}
+.tb-hero .is-style-outline .wp-block-button__link{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+.tb-section .wp-block-button__link{background:var(--tb-indigo);color:#fff}
+.tb-section .is-style-outline .wp-block-button__link{background:transparent;color:var(--tb-indigo);border:1.5px solid var(--tb-indigo)}
+.tb-demo-card{background:#fff;color:var(--tb-ink);border-radius:20px;padding:28px!important;box-shadow:0 30px 70px -25px rgba(8,6,40,.55)}
+.tb-section .tb-demo-card{box-shadow:0 24px 60px -30px rgba(30,27,75,.35)}
+.tb-demo-card__label{font-size:.72rem!important;text-transform:uppercase;letter-spacing:.12em;color:#6366f1;font-weight:700;margin:0 0 14px!important}
+.tb-demo-card .trustbio-author-box,.tb-demo-card [class*="trustbio-box"]{margin:0!important}
+.tb-section{padding:clamp(56px,7vw,104px) 24px!important;margin:0!important;color:var(--tb-ink)}
+.tb-section--tint{background:var(--tb-tint)}
+.tb-section--soft{background:var(--tb-soft)}
+.tb-section h2{font-size:clamp(1.75rem,3vw,2.4rem);line-height:1.15;letter-spacing:-.015em;margin:0 0 14px;color:var(--tb-ink)}
+.tb-section > .tb-eyebrow,.tb-section > h2,.tb-section > .tb-intro{max-width:var(--wp--style--global--wide-size,1240px)!important;margin-left:auto!important;margin-right:auto!important}
+.tb-intro{color:var(--tb-muted);font-size:1.08rem;line-height:1.65;max-width:42em;margin:0 0 40px!important}
+.tb-grid{gap:24px!important}
+.tb-feature,.tb-card,.tb-expert,.tb-try{background:#fff;border:1px solid var(--tb-line);border-radius:16px;padding:26px!important;margin:0!important;height:100%;box-sizing:border-box}
+.tb-feature h3,.tb-card h3,.tb-expert h3,.tb-try h3{font-size:1.12rem;line-height:1.35;margin:0 0 8px;color:var(--tb-ink)}
+.tb-feature p,.tb-try p,.tb-expert p{color:var(--tb-muted);font-size:.95rem;line-height:1.6;margin:0}
+.tb-feature__num{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--tb-soft);color:var(--tb-indigo)!important;font-weight:700;margin:0 0 16px!important}
+.tb-card{padding:0!important;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s ease,box-shadow .15s ease}
+.tb-card:hover,.tb-expert:hover,.tb-try:hover{transform:translateY(-3px);box-shadow:0 18px 40px -22px rgba(30,27,75,.45)}
+.tb-card__img{margin:0!important}
+.tb-card__img img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.tb-card > :not(figure){margin-left:22px!important;margin-right:22px!important}
+.tb-card__cat{margin-top:18px!important;margin-bottom:6px!important;font-size:.72rem!important;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--tb-indigo)}
+.tb-card__title a,.tb-expert__name a,.tb-try h3 a{color:var(--tb-ink);text-decoration:none}
+.tb-card__title a:hover,.tb-expert__name a:hover,.tb-try h3 a:hover{color:var(--tb-indigo)}
+.tb-card__meta{font-size:.86rem!important;line-height:1.55;color:var(--tb-muted);margin:auto 22px 22px!important;padding-top:12px;border-top:1px solid var(--tb-line)}
+.tb-card__meta strong{color:var(--tb-ink);font-weight:600}
+.tb-expert{text-align:left;transition:transform .15s ease,box-shadow .15s ease}
+.tb-expert__photo{margin:0 0 16px!important}
+.tb-expert__photo img{width:72px;height:72px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 0 0 4px var(--tb-soft)}
+.tb-expert__title{margin:0 0 14px!important}
+.tb-expert__tags span{display:inline-block;font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--tb-soft);color:#4338ca;margin:0 6px 6px 0}
+.tb-expert__tags span + span{background:#f1f5f9;color:#475569}
+.tb-split{gap:56px!important}
+.tb-cta{background:linear-gradient(135deg,#1e1b4b,#312e81)!important;color:#fff}
+.tb-cta h2,.tb-cta h3 a{color:#fff}
+.tb-cta .tb-intro{color:#c7cbfb}
+.tb-cta .tb-intro a,.tb-cta code{color:#fff}
+.tb-cta code{background:rgba(255,255,255,.12);padding:1px 6px;border-radius:5px;font-size:.9em}
+.tb-cta .tb-eyebrow{color:#a5b4fc}
+.tb-cta .tb-try{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16)}
+.tb-cta .tb-try p{color:#c7cbfb}
+.tb-cta .tb-try h3 a::after{content:" \2192"}
+.tb-footer{background:#14123a;color:#b9bcf3;padding:56px 24px 40px!important;margin:0!important;font-size:.92rem}
+.tb-footer__row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:32px;padding-bottom:32px;border-bottom:1px solid rgba(255,255,255,.12)}
+.tb-footer__about{max-width:30em;margin:0!important}
+.tb-footer__about p{margin:0}
+.tb-footer__brand{color:#fff;font-weight:700;font-size:1.1rem;margin-bottom:8px!important}
+.tb-footer__links{display:flex;flex-wrap:wrap;gap:12px 28px;margin:0!important}
+.tb-footer__links a{color:#fff;text-decoration:none}
+.tb-footer__links a:hover{text-decoration:underline}
+.tb-footer__note{font-size:.8rem;color:#8e92d6;margin:24px auto 0!important;max-width:var(--wp--style--global--wide-size,1240px)!important}
+@media (max-width:781px){.tb-header__menu .wp-block-buttons{display:none}.tb-header .wp-block-site-tagline{display:none}.tb-hero__cols,.tb-split{gap:32px!important}.tb-demo-card{padding:16px!important}.tb-section,.tb-hero{padding-left:20px!important;padding-right:20px!important}}
+CSS;
 }
