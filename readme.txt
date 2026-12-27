@@ -287,7 +287,7 @@ Yes. **Settings → Maintenance** exports all authors, categories, fields, boxes
 == Screenshots ==
 
 1. An article with its author box and medical reviewer box, credential badges and the last-reviewed date, under a "Medically reviewed by" bar
-2. The author page: photo, job title, credential badges, profile links and every article the person wrote
+2. The author page: photo, job title, credential badges, profile links, and the articles the person wrote and reviewed, listed apart
 3. Credential Manager: badge type, issuing body, licence number, verification link and expiry date
 4. The JSON-LD TrustBio adds to an article: hasCredential, reviewedBy and lastReviewed
 5. The four author box layouts: Classic Byline, Quote Card, Card Simple and Minimal Inline
