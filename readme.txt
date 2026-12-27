@@ -3,7 +3,7 @@ Contributors:      rayetun
 Donate link:       https://wise.com/pay/me/mdrayhanu2
 Tags:              author bio, author box, co-authors, guest author, multiple authors
 Requires at least: 6.2
-Tested up to:      7.1
+Tested up to:      7.2
 Requires PHP:      7.4
 Stable tag:        1.0.2
 License:           GPLv2 or later
@@ -306,6 +306,7 @@ Yes. **Settings → Maintenance** exports all authors, categories, fields, boxes
 * Fixed: the review bar could list a reviewer's credentials twice ("RN, MS, RN, MS") when they were typed into the Credentials field and also added as badges. Each is now shown once.
 * Fixed: ORCID, Google Scholar, ResearchGate, Wikipedia, Bluesky, Mastodon, Threads and eleven other profile links had no icon and showed a shape that looked like an edit pencil. They have their own icons now (from Simple Icons, CC0), and any other link shows a link icon.
 * New: Settings → Author Boxes → "Hide the theme's own byline". On articles with TrustBio authors it removes the "Written by" line and avatar a block theme adds for the WordPress user who published the post, so the article names its authors once. On for new sites; off on existing ones until you turn it on.
+* Tested up to WordPress 7.2.
 * New sites now show the last-reviewed bar above the article as well as the date in the reviewer's box. Existing sites keep their setting.
 
 = 1.0.1 =
