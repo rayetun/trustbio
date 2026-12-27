@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-12 21:01+0000\n"
+"POT-Creation-Date: 2026-12-27 16:10+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: TrustBio makepot\n"
@@ -102,7 +102,7 @@ msgstr ""
 msgid "Last Review Bars — TrustBio"
 msgstr ""
 
-#: admin/class-admin.php:126 admin/class-settings.php:589
+#: admin/class-admin.php:126 admin/class-settings.php:592
 #: admin/views/dashboard.php:231 admin/views/review-bar.php:282
 msgid "Last Review Bars"
 msgstr ""
@@ -197,7 +197,7 @@ msgstr ""
 msgid "Save failed. Please retry."
 msgstr ""
 
-#: admin/class-admin.php:556 admin/class-settings.php:1110
+#: admin/class-admin.php:556 admin/class-settings.php:1114
 #: admin/views/features.php:176
 msgid "Save Changes"
 msgstr ""
@@ -483,7 +483,7 @@ msgstr ""
 msgid "Field deactivated."
 msgstr ""
 
-#: admin/class-author-fields.php:149 admin/class-credentials.php:268
+#: admin/class-author-fields.php:149 admin/class-credentials.php:272
 msgid "Order saved."
 msgstr ""
 
@@ -531,104 +531,104 @@ msgstr ""
 
 #: admin/class-authors-list.php:156 admin/class-authors-list.php:202
 #: admin/class-post-sidebar.php:459 admin/class-quick-edit.php:215
-#: admin/class-review-dashboard-widget.php:269 admin/class-review-date.php:215
-#: admin/class-settings.php:649 admin/class-settings.php:754
+#: admin/class-review-dashboard-widget.php:269 admin/class-review-date.php:229
+#: admin/class-settings.php:652 admin/class-settings.php:758
 msgid "Permission denied."
 msgstr ""
 
-#: admin/class-credentials.php:108
+#: admin/class-credentials.php:112
 msgid "Author ID is required."
 msgstr ""
 
-#: admin/class-credentials.php:133
+#: admin/class-credentials.php:137
 msgid "Credential name is required."
 msgstr ""
 
-#: admin/class-credentials.php:167
+#: admin/class-credentials.php:171
 msgid "Credential updated."
 msgstr ""
 
-#: admin/class-credentials.php:175
+#: admin/class-credentials.php:179
 msgid "Failed to save credential."
 msgstr ""
 
-#: admin/class-credentials.php:180
+#: admin/class-credentials.php:184
 msgid "Credential added."
 msgstr ""
 
-#: admin/class-credentials.php:195
+#: admin/class-credentials.php:199
 msgid "Invalid credential ID."
 msgstr ""
 
-#: admin/class-credentials.php:216
+#: admin/class-credentials.php:220
 msgid "Credential deleted."
 msgstr ""
 
-#: admin/class-credentials.php:388
+#: admin/class-credentials.php:392
 msgid "Verify credential"
 msgstr ""
 
-#: admin/class-credentials.php:559
+#: admin/class-credentials.php:563
 msgid "Medical Doctor"
 msgstr ""
 
-#: admin/class-credentials.php:566
+#: admin/class-credentials.php:570
 msgid "Doctor of Osteopathic Medicine"
 msgstr ""
 
-#: admin/class-credentials.php:573
+#: admin/class-credentials.php:577
 msgid "Registered Nurse"
 msgstr ""
 
-#: admin/class-credentials.php:580
+#: admin/class-credentials.php:584
 msgid "Doctor of Philosophy"
 msgstr ""
 
-#: admin/class-credentials.php:588
+#: admin/class-credentials.php:592
 msgid "Juris Doctor (Attorney)"
 msgstr ""
 
-#: admin/class-credentials.php:595
+#: admin/class-credentials.php:599
 msgid "Esquire (Licensed Attorney)"
 msgstr ""
 
-#: admin/class-credentials.php:603
+#: admin/class-credentials.php:607
 msgid "Certified Public Accountant"
 msgstr ""
 
-#: admin/class-credentials.php:610
+#: admin/class-credentials.php:614
 msgid "Certified Financial Planner"
 msgstr ""
 
-#: admin/class-credentials.php:618
+#: admin/class-credentials.php:622
 msgid "Licensed Clinical Social Worker"
 msgstr ""
 
-#: admin/class-credentials.php:625
+#: admin/class-credentials.php:629
 msgid "Licensed Marriage and Family Therapist"
 msgstr ""
 
-#: admin/class-credentials.php:632
+#: admin/class-credentials.php:636
 msgid "Licensed Professional Clinical Counselor"
 msgstr ""
 
-#: admin/class-credentials.php:640
+#: admin/class-credentials.php:644
 msgid "Master of Science"
 msgstr ""
 
-#: admin/class-credentials.php:647
+#: admin/class-credentials.php:651
 msgid "Master of Business Administration"
 msgstr ""
 
-#: admin/class-credentials.php:655
+#: admin/class-credentials.php:659
 msgid "National Provider Identifier (US healthcare)"
 msgstr ""
 
-#: admin/class-credentials.php:663
+#: admin/class-credentials.php:667
 msgid "Verified Expert"
 msgstr ""
 
-#: admin/class-credentials.php:670
+#: admin/class-credentials.php:674
 msgid "Custom credential — label auto-set from credential name"
 msgstr ""
 
@@ -797,7 +797,7 @@ msgid "Schema output, REST API, debug mode."
 msgstr ""
 
 #: admin/class-help-tabs.php:169 admin/class-settings.php:61
-#: admin/class-settings.php:377 admin/views/dashboard.php:154
+#: admin/class-settings.php:379 admin/views/dashboard.php:154
 msgid "Shortcodes"
 msgstr ""
 
@@ -806,7 +806,7 @@ msgid "Every TrustBio shortcode with its attributes."
 msgstr ""
 
 #: admin/class-help-tabs.php:170 admin/class-settings.php:62
-#: admin/class-settings.php:478
+#: admin/class-settings.php:480
 msgid "Maintenance"
 msgstr ""
 
@@ -1023,8 +1023,8 @@ msgstr ""
 msgid "Review bar duplicated."
 msgstr ""
 
-#: admin/class-review-bar.php:512 admin/class-review-date.php:353
-#: admin/class-review-date.php:843 admin/views/review-date-metabox.php:76
+#: admin/class-review-bar.php:512 admin/class-review-date.php:367
+#: admin/class-review-date.php:857 admin/views/review-date-metabox.php:76
 #: public/class-review-renderer.php:28 public/class-review-renderer.php:42
 msgid "Medically reviewed by"
 msgstr ""
@@ -1086,44 +1086,44 @@ msgstr[1] ""
 msgid "Mark reviewed"
 msgstr ""
 
-#: admin/class-review-date.php:148
+#: admin/class-review-date.php:162
 msgid "TrustBio — Content Review Date"
 msgstr ""
 
-#: admin/class-review-date.php:219
+#: admin/class-review-date.php:233
 msgid "Review date saved."
 msgstr ""
 
-#: admin/class-review-date.php:271
+#: admin/class-review-date.php:285
 msgid "Last Reviewed"
 msgstr ""
 
-#: admin/class-review-date.php:290
+#: admin/class-review-date.php:304
 msgid "— Never"
 msgstr ""
 
-#: admin/class-review-date.php:355
+#: admin/class-review-date.php:369
 msgid "Use site default"
 msgstr ""
 
-#: admin/class-review-date.php:356 admin/views/review-date-metabox.php:60
+#: admin/class-review-date.php:370 admin/views/review-date-metabox.php:60
 msgid "In author box only"
 msgstr ""
 
-#: admin/class-review-date.php:357 admin/class-settings.php:307
+#: admin/class-review-date.php:371 admin/class-settings.php:309
 #: admin/views/review-date-metabox.php:61
 msgid "Separate review bar"
 msgstr ""
 
-#: admin/class-review-date.php:358
+#: admin/class-review-date.php:372
 msgid "Both (in box + bar)"
 msgstr ""
 
-#: admin/class-review-date.php:359 admin/views/review-date-metabox.php:63
+#: admin/class-review-date.php:373 admin/views/review-date-metabox.php:63
 msgid "Hidden on this post"
 msgstr ""
 
-#: admin/class-review-date.php:542
+#: admin/class-review-date.php:556
 msgid "Last reviewed"
 msgstr ""
 
@@ -1327,11 +1327,11 @@ msgstr ""
 msgid "Where the author box is inserted relative to post content."
 msgstr ""
 
-#: admin/class-settings.php:275 admin/class-settings.php:322
+#: admin/class-settings.php:275 admin/class-settings.php:324
 msgid "After content"
 msgstr ""
 
-#: admin/class-settings.php:276 admin/class-settings.php:321
+#: admin/class-settings.php:276 admin/class-settings.php:323
 msgid "Before content"
 msgstr ""
 
@@ -1360,295 +1360,303 @@ msgid "Automatically append the author box to all pages."
 msgstr ""
 
 #: admin/class-settings.php:286
-msgid "Exclude Post IDs"
+msgid "Hide the Theme's Own Byline"
 msgstr ""
 
 #: admin/class-settings.php:286
+msgid "On articles with TrustBio authors, remove the \"Written by\" line and avatar a block theme adds, so the article names its authors once."
+msgstr ""
+
+#: admin/class-settings.php:288
+msgid "Exclude Post IDs"
+msgstr ""
+
+#: admin/class-settings.php:288
 msgid "Comma-separated IDs where the author box should not appear."
 msgstr ""
 
-#: admin/class-settings.php:298
+#: admin/class-settings.php:300
 msgid "Last Review Bar Settings"
 msgstr ""
 
-#: admin/class-settings.php:299
+#: admin/class-settings.php:301
 msgid "Configure how last-reviewed dates are displayed and tracked."
 msgstr ""
 
-#: admin/class-settings.php:304
+#: admin/class-settings.php:306
 msgid "Review Date Display"
 msgstr ""
 
-#: admin/class-settings.php:304
+#: admin/class-settings.php:306
 msgid "Where the review date appears on posts."
 msgstr ""
 
-#: admin/class-settings.php:306
+#: admin/class-settings.php:308
 msgid "Inline in author box"
 msgstr ""
 
-#: admin/class-settings.php:308
+#: admin/class-settings.php:310
 msgid "Both inline and bar"
 msgstr ""
 
-#: admin/class-settings.php:309
+#: admin/class-settings.php:311
 msgid "Hidden (meta only)"
 msgstr ""
 
-#: admin/class-settings.php:313
+#: admin/class-settings.php:315
 msgid "Default Review Label"
 msgstr ""
 
-#: admin/class-settings.php:313
+#: admin/class-settings.php:315
 msgid "e.g. \"Medically reviewed by\" or \"Fact-checked by\""
 msgstr ""
 
-#: admin/class-settings.php:315
+#: admin/class-settings.php:317
 msgid "Stale After (months)"
 msgstr ""
 
-#: admin/class-settings.php:315
+#: admin/class-settings.php:317
 msgid "Content without a review in this many months is flagged as stale."
 msgstr ""
 
-#: admin/class-settings.php:317
+#: admin/class-settings.php:319
 msgid "Show Column in Posts List"
 msgstr ""
 
-#: admin/class-settings.php:317
+#: admin/class-settings.php:319
 msgid "Add a \"Last Reviewed\" column to the WP posts list table."
 msgstr ""
 
-#: admin/class-settings.php:319
+#: admin/class-settings.php:321
 msgid "Review Bar Position"
 msgstr ""
 
-#: admin/class-settings.php:319
+#: admin/class-settings.php:321
 msgid "Where the review bar appears within post content."
 msgstr ""
 
-#: admin/class-settings.php:326
+#: admin/class-settings.php:328
 msgid "Attach Bar to Author Box"
 msgstr ""
 
-#: admin/class-settings.php:326
+#: admin/class-settings.php:328
 msgid "Render the review bar immediately adjacent to the author box."
 msgstr ""
 
-#: admin/class-settings.php:338
+#: admin/class-settings.php:340
 msgid "Advanced Settings"
 msgstr ""
 
-#: admin/class-settings.php:339
+#: admin/class-settings.php:341
 msgid "Schema output, REST API, AI Readiness modules, and developer options."
 msgstr ""
 
-#: admin/class-settings.php:342
+#: admin/class-settings.php:344
 msgid "Schema / JSON-LD"
 msgstr ""
 
-#: admin/class-settings.php:346
+#: admin/class-settings.php:348
 msgid "Enable Schema Output"
 msgstr ""
 
-#: admin/class-settings.php:346
+#: admin/class-settings.php:348
 msgid "Inject Author/Person JSON-LD structured data into the &lt;head&gt;."
 msgstr ""
 
-#: admin/class-settings.php:348
+#: admin/class-settings.php:350
 msgid "Schema Compatibility Mode"
 msgstr ""
 
-#: admin/class-settings.php:348
+#: admin/class-settings.php:350
 msgid "Broader markup compatible with other schema plugins."
 msgstr ""
 
-#: admin/class-settings.php:350
+#: admin/class-settings.php:352
 msgid "Enable REST API"
 msgstr ""
 
-#: admin/class-settings.php:350
+#: admin/class-settings.php:352
 msgid "Expose TrustBio author data via the WP REST API."
 msgstr ""
 
-#: admin/class-settings.php:352
+#: admin/class-settings.php:354
 msgid "Debug Mode"
 msgstr ""
 
-#: admin/class-settings.php:352
+#: admin/class-settings.php:354
 msgid "Output extra diagnostic information (visible to admins only)."
 msgstr ""
 
-#: admin/class-settings.php:378
+#: admin/class-settings.php:380
 msgid "Copy and paste any shortcode into a post, page, or widget to embed TrustBio elements."
 msgstr ""
 
-#: admin/class-settings.php:384 admin/views/dashboard.php:455
+#: admin/class-settings.php:386 admin/views/dashboard.php:455
 msgid "Author Box"
 msgstr ""
 
-#: admin/class-settings.php:388
+#: admin/class-settings.php:390
 msgid "Outputs the author box for the current post. Place anywhere inside post content."
 msgstr ""
 
-#: admin/class-settings.php:390
+#: admin/class-settings.php:392
 msgid "Show a specific author by their TrustBio author ID."
 msgstr ""
 
-#: admin/class-settings.php:391
+#: admin/class-settings.php:393
 msgid "Show a specific author by their URL slug."
 msgstr ""
 
-#: admin/class-settings.php:392
+#: admin/class-settings.php:394
 msgid "Use a specific author box by its title."
 msgstr ""
 
-#: admin/class-settings.php:393
+#: admin/class-settings.php:395
 msgid "Only show authors in a specific author category."
 msgstr ""
 
-#: admin/class-settings.php:399
+#: admin/class-settings.php:401
 msgid "Last Review Bar"
 msgstr ""
 
-#: admin/class-settings.php:403
+#: admin/class-settings.php:405
 msgid "Inserts the last-reviewed bar. Useful when auto-insert is disabled."
 msgstr ""
 
-#: admin/class-settings.php:405
+#: admin/class-settings.php:407
 msgid "Show the review data for a different post."
 msgstr ""
 
-#: admin/class-settings.php:406
+#: admin/class-settings.php:408
 msgid "Render as inline text instead of a bar."
 msgstr ""
 
-#: admin/class-settings.php:407
+#: admin/class-settings.php:409
 msgid "Override the review label for this instance."
 msgstr ""
 
-#: admin/class-settings.php:446
+#: admin/class-settings.php:448
 msgid "Copy"
 msgstr ""
 
-#: admin/class-settings.php:452
+#: admin/class-settings.php:454
 msgid "Attribute"
 msgstr ""
 
-#: admin/class-settings.php:453
+#: admin/class-settings.php:455
 msgid "Description"
 msgstr ""
 
-#: admin/class-settings.php:479
+#: admin/class-settings.php:481
 msgid "Cache management, data export / import, and uninstall options."
 msgstr ""
 
-#: admin/class-settings.php:484
+#: admin/class-settings.php:486
 msgid "Flush Rewrite Rules"
 msgstr ""
 
-#: admin/class-settings.php:485
+#: admin/class-settings.php:487
 msgid "Regenerate URL rules after changing the author URL base."
 msgstr ""
 
-#: admin/class-settings.php:486
+#: admin/class-settings.php:488
 msgid "Flush Rewrites"
 msgstr ""
 
-#: admin/class-settings.php:490 admin/class-settings.php:492
+#: admin/class-settings.php:492 admin/class-settings.php:494
 msgid "Clear Cache"
 msgstr ""
 
-#: admin/class-settings.php:491
+#: admin/class-settings.php:493
 msgid "Delete all TrustBio transients and cached data."
 msgstr ""
 
-#: admin/class-settings.php:496
+#: admin/class-settings.php:498
 msgid "Export Data"
 msgstr ""
 
-#: admin/class-settings.php:497
+#: admin/class-settings.php:499
 msgid "Download all authors, boxes, and review bars as a JSON file."
 msgstr ""
 
-#: admin/class-settings.php:498
+#: admin/class-settings.php:500
 msgid "Export"
 msgstr ""
 
-#: admin/class-settings.php:503
+#: admin/class-settings.php:505
 msgid "Import Data"
 msgstr ""
 
-#: admin/class-settings.php:507
+#: admin/class-settings.php:509
 msgid "Import JSON"
 msgstr ""
 
-#: admin/class-settings.php:508
+#: admin/class-settings.php:510
 msgid "Paste a TrustBio export file. Existing records are updated; nothing is deleted."
 msgstr ""
 
-#: admin/class-settings.php:513
+#: admin/class-settings.php:515
 msgid "Import"
 msgstr ""
 
-#: admin/class-settings.php:520
+#: admin/class-settings.php:522
 msgid "Danger Zone"
 msgstr ""
 
-#: admin/class-settings.php:523
+#: admin/class-settings.php:525
 msgid "Delete All Data on Uninstall"
 msgstr ""
 
-#: admin/class-settings.php:523
+#: admin/class-settings.php:525
 msgid "Permanently remove all TrustBio data when the plugin is deleted. This cannot be undone."
 msgstr ""
 
-#: admin/class-settings.php:589
+#: admin/class-settings.php:592
 msgid "Show last-reviewed dates on posts."
 msgstr ""
 
-#: admin/class-settings.php:589
+#: admin/class-settings.php:592
 msgid "Expert review dates with bar layouts and stale tracking."
 msgstr ""
 
-#: admin/class-settings.php:590
+#: admin/class-settings.php:593
 msgid "Schema Output"
 msgstr ""
 
-#: admin/class-settings.php:590
+#: admin/class-settings.php:593
 msgid "JSON-LD author & FAQ schema in head."
 msgstr ""
 
-#: admin/class-settings.php:590
+#: admin/class-settings.php:593
 msgid "Structured data Google uses for E-E-A-T evaluation."
 msgstr ""
 
-#: admin/class-settings.php:744
+#: admin/class-settings.php:748
 msgid "Settings saved successfully."
 msgstr ""
 
-#: admin/class-settings.php:764
+#: admin/class-settings.php:768
 msgid "Feature settings saved. Reload the page to see menu changes."
 msgstr ""
 
-#: admin/class-settings.php:782
+#: admin/class-settings.php:786
 msgid "Rewrite rules flushed. Author URLs are now active."
 msgstr ""
 
-#: admin/class-settings.php:803
+#: admin/class-settings.php:807
 msgid "Cache cleared successfully."
 msgstr ""
 
-#: admin/class-settings.php:842
+#: admin/class-settings.php:846
 msgid "No data provided."
 msgstr ""
 
-#: admin/class-settings.php:849
+#: admin/class-settings.php:853
 msgid "Invalid import file. Please use a file exported from TrustBio."
 msgstr ""
 
 #. translators: %1$d: total, %2$d: authors, %3$d: boxes, %4$d: review bars
-#: admin/class-settings.php:906
+#: admin/class-settings.php:910
 msgid "Import complete. %1$d items: %2$d authors, %3$d boxes, %4$d review bars."
 msgstr ""
 
@@ -3828,12 +3836,12 @@ msgstr ""
 msgid "Deactivate and reactivate the plugin. If the problem continues, your database user may not have permission to create tables — ask your host."
 msgstr ""
 
-#: includes/helpers.php:700
+#: includes/helpers.php:761
 msgid "You do not have permission to perform this action."
 msgstr ""
 
 #. translators: %s: author display name
-#: public/class-author-archive.php:350
+#: public/class-author-archive.php:391
 msgid "Author profile for %s."
 msgstr ""
 
@@ -3863,19 +3871,19 @@ msgstr ""
 msgid "Select an author in the block settings panel."
 msgstr ""
 
-#: public/class-public.php:361
+#: public/class-public.php:508 public/templates/author-archive.php:77
 msgid "Written"
 msgstr ""
 
-#: public/class-public.php:364
+#: public/class-public.php:511 public/templates/author-archive.php:93
 msgid "article"
 msgstr ""
 
-#: public/class-public.php:365 public/templates/author-archive.php:126
+#: public/class-public.php:512 public/templates/author-archive.php:94
 msgid "articles"
 msgstr ""
 
-#: public/class-review-renderer.php:130
+#: public/class-review-renderer.php:141
 #: public/templates/review/bar-classic.php:26
 msgid "on"
 msgstr ""
@@ -3928,35 +3936,35 @@ msgstr ""
 msgid "Display a TrustBio author profile box."
 msgstr ""
 
-#: public/templates/author-archive.php:210
-msgid "Articles"
+#: public/templates/author-archive.php:78
+msgid "Reviewed"
 msgstr ""
 
-#. translators: 1: verb e.g. "Written"  2: author name
-#: public/templates/author-archive.php:214
+#. translators: 1: verb e.g. "Written" or "Reviewed"  2: author name
+#: public/templates/author-archive.php:112
 msgid "%1$s by %2$s"
 msgstr ""
 
 #. translators: %d: estimated minutes to read
-#: public/templates/author-archive.php:274
+#: public/templates/author-archive.php:304
 msgid "%d min read"
 msgid_plural "%d min read"
 msgstr[0] ""
 msgstr[1] ""
 
-#: public/templates/author-archive.php:293
+#: public/templates/author-archive.php:324
 msgid "Older"
 msgstr ""
 
-#: public/templates/author-archive.php:294
+#: public/templates/author-archive.php:325
 msgid "Newer"
 msgstr ""
 
-#: public/templates/author-archive.php:296
+#: public/templates/author-archive.php:327
 msgid "Page"
 msgstr ""
 
-#: public/templates/author-archive.php:307
+#: public/templates/author-archive.php:342
 msgid "No published posts yet."
 msgstr ""
 

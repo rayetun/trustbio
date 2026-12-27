@@ -87,17 +87,28 @@ class TrustBio_Review_Renderer {
         if ( ! $reviewer ) {
             return '';
         }
-        $parts = array();
+        $lists = array();
         if ( ! empty( $reviewer->credentials ) ) {
-            $parts[] = trim( (string) $reviewer->credentials );
+            $lists[] = (string) $reviewer->credentials;
         }
         if ( isset( $reviewer->id ) && class_exists( 'TrustBio_Credentials' ) ) {
-            $badge_text = TrustBio_Credentials::get_text_for_author( (int) $reviewer->id );
-            if ( $badge_text ) {
-                $parts[] = $badge_text;
+            $lists[] = TrustBio_Credentials::get_text_for_author( (int) $reviewer->id );
+        }
+
+        // The free-text field and the badges often name the same thing
+        // ("RN, MS" typed in, plus RN and MS badges). Keep each one once,
+        // comparing without case or punctuation so "M.D." matches "MD".
+        $parts = array();
+        foreach ( $lists as $list ) {
+            foreach ( explode( ',', $list ) as $item ) {
+                $item = trim( $item );
+                $key  = strtolower( (string) preg_replace( '/[^\p{L}\p{N}]+/u', '', $item ) );
+                if ( '' !== $key && ! isset( $parts[ $key ] ) ) {
+                    $parts[ $key ] = $item;
+                }
             }
         }
-        return implode( ', ', array_filter( $parts ) );
+        return implode( ', ', $parts );
     }
 
     private function get_avatar_url( object $reviewer ): string {

@@ -54,6 +54,7 @@ $trustbio_options = array(
 	'trustbio_box_position',
 	'trustbio_exclude_post_ids',
 	'trustbio_auto_insert_pages',
+	'trustbio_hide_theme_byline',
 	'trustbio_auto_insert_posts',
 	'trustbio_author_url_base',
 	'trustbio_enable_archive_registered',

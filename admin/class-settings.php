@@ -282,6 +282,8 @@ class TrustBio_Settings {
 					__( 'Auto-Insert on Posts', 'trustbio' ), __( 'Automatically append the author box to all posts.', 'trustbio' ) );
 				self::render_toggle( 'auto_insert_pages', $s['auto_insert_pages'],
 					__( 'Auto-Insert on Pages', 'trustbio' ), __( 'Automatically append the author box to all pages.', 'trustbio' ) );
+				self::render_toggle( 'hide_theme_byline', $s['hide_theme_byline'],
+					__( "Hide the Theme's Own Byline", 'trustbio' ), __( 'On articles with TrustBio authors, remove the "Written by" line and avatar a block theme adds, so the article names its authors once.', 'trustbio' ) );
 				self::render_text( 'exclude_post_ids', $s['exclude_post_ids'],
 					__( 'Exclude Post IDs', 'trustbio' ), __( 'Comma-separated IDs where the author box should not appear.', 'trustbio' ) );
 				?>
@@ -551,6 +553,7 @@ class TrustBio_Settings {
 			'box_position'              => (string) get_option( 'trustbio_box_position',             'after' ),
 			'auto_insert_posts'         => (bool)   get_option( 'trustbio_auto_insert_posts',        1 ),
 			'auto_insert_pages'         => (bool)   get_option( 'trustbio_auto_insert_pages',        0 ),
+			'hide_theme_byline'         => (bool)   get_option( 'trustbio_hide_theme_byline',        0 ),
 			'exclude_post_ids'          => (string) get_option( 'trustbio_exclude_post_ids',         '' ),
 			'review_display'            => (string) get_option( 'trustbio_review_display',           'inline' ),
 			'review_default_label'      => (string) get_option( 'trustbio_review_default_label',     'Medically reviewed by' ),
@@ -701,6 +704,7 @@ class TrustBio_Settings {
 		update_option( 'trustbio_box_position',      $trustbio_box_pos );
 		update_option( 'trustbio_auto_insert_posts',  ! empty( $s['auto_insert_posts'] ) ? 1 : 0 );
 		update_option( 'trustbio_auto_insert_pages',  ! empty( $s['auto_insert_pages'] ) ? 1 : 0 );
+		update_option( 'trustbio_hide_theme_byline',  ! empty( $s['hide_theme_byline'] ) ? 1 : 0 );
 		update_option( 'trustbio_exclude_post_ids',   preg_replace( '/[^0-9,]/', '', sanitize_text_field( $s['exclude_post_ids'] ?? '' ) ) );
 
 		// ── Review Bars ──

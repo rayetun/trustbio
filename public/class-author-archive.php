@@ -202,55 +202,84 @@ class TrustBio_Author_Archive {
 	// =========================================================
 
 	/**
-	 * Query published posts for a given TrustBio author.
+	 * Query an author's published posts, all of them or one role's.
 	 *
-	 * Uses a posts_where filter with a raw prepared LIKE query — identical
-	 * to TrustBio_Contribution_Counter — because WP_Query meta_query with
-	 * LIKE double-escapes the % wildcards inside $wpdb->prepare(), causing
-	 * the query to match nothing.
-	 *
-	 * @param int $trustbio_author_id Author ID.
-	 * @param int $trustbio_page      Current page number (1-based).
-	 * @param int $trustbio_per_page  Posts per page.
+	 * @param int    $trustbio_author_id Author ID.
+	 * @param int    $trustbio_page      Current page number (1-based).
+	 * @param int    $trustbio_per_page  Posts per page.
+	 * @param string $trustbio_role      'written', 'reviewed' or 'all'.
 	 * @return WP_Query
 	 */
-	public static function get_author_posts( int $trustbio_author_id, int $trustbio_page = 1, int $trustbio_per_page = 10 ): WP_Query {
-		global $wpdb;
+	public static function get_author_posts( int $trustbio_author_id, int $trustbio_page = 1, int $trustbio_per_page = 10, string $trustbio_role = 'all' ): WP_Query {
+		$trustbio_ids = TrustBio_Contribution_Counter::get_post_ids_by_role( $trustbio_author_id );
+		$trustbio_ids = 'all' === $trustbio_role
+			? array_merge( $trustbio_ids['written'], $trustbio_ids['reviewed'] )
+			: ( $trustbio_ids[ $trustbio_role ] ?? array() );
 
-		$trustbio_enabled_types = trustbio_get_enabled_post_types();
-
-		// Build the LIKE pattern once — used in the filter closure below.
-		$trustbio_like = '%' . $wpdb->esc_like( '"author_id";i:' . $trustbio_author_id . ';' ) . '%';
-
-		// Inject the meta LIKE condition via posts_where to bypass WP_Query
-		// meta_query's internal prepare() that double-escapes % wildcards.
-		$trustbio_filter = static function ( string $trustbio_where ) use ( $wpdb, $trustbio_like ): string {
-			$trustbio_where .= $wpdb->prepare(
-				" AND {$wpdb->posts}.ID IN (
-					SELECT post_id FROM {$wpdb->postmeta}
-					WHERE meta_key = '_trustbio_authors'
-					AND meta_value LIKE %s
-				)",
-				$trustbio_like
-			);
-			return $trustbio_where;
-		};
-
-		add_filter( 'posts_where', $trustbio_filter );
-
-		$trustbio_query = new WP_Query( array(
-			'post_type'      => $trustbio_enabled_types,
-			'post_status'    => 'publish',
-			'posts_per_page' => $trustbio_per_page,
-			'paged'          => $trustbio_page,
-			'orderby'        => 'date',
-			'order'          => 'DESC',
-			'no_found_rows'  => false,
+		return new WP_Query( array(
+			'post_type'           => trustbio_get_enabled_post_types(),
+			'post_status'         => 'publish',
+			// post__in with nothing in it means "no filter", so ask for an ID that cannot exist.
+			'post__in'            => $trustbio_ids ? $trustbio_ids : array( 0 ),
+			'posts_per_page'      => $trustbio_per_page,
+			'paged'               => $trustbio_page,
+			'orderby'             => 'date',
+			'order'               => 'DESC',
+			'ignore_sticky_posts' => true,
 		) );
+	}
 
-		remove_filter( 'posts_where', $trustbio_filter );
+	// =========================================================
+	// Page shell
+	// =========================================================
 
-		return $trustbio_query;
+	/**
+	 * Open the page: the theme's header, classic or block.
+	 *
+	 * A block theme has no header.php, so get_header() fell back to
+	 * WordPress's deprecated stand-in and the author page lost the site's
+	 * own header, footer, fonts and colours. For a block theme, render the
+	 * theme's header and footer template parts instead -- before wp_head(),
+	 * so the styles their blocks need are printed in the head.
+	 */
+	public static function open_page(): void {
+		if ( ! function_exists( 'wp_is_block_theme' ) || ! wp_is_block_theme() ) {
+			get_header();
+			return;
+		}
+
+		$GLOBALS['trustbio_archive_footer'] = do_blocks( '<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->' );
+		$trustbio_header                    = do_blocks( '<!-- wp:template-part {"slug":"header","tagName":"header"} /-->' );
+		?>
+<!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+<meta charset="<?php bloginfo( 'charset' ); ?>">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+		<?php wp_head(); ?>
+</head>
+<body <?php body_class(); ?>>
+		<?php wp_body_open(); ?>
+<div class="wp-site-blocks">
+		<?php
+		echo $trustbio_header; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the theme's own template part, rendered by core.
+		echo '<main class="wp-block-group trustbio-archive-main">';
+	}
+
+	/**
+	 * Close the page opened by open_page().
+	 */
+	public static function close_page(): void {
+		if ( ! function_exists( 'wp_is_block_theme' ) || ! wp_is_block_theme() ) {
+			get_footer();
+			return;
+		}
+
+		echo '</main>';
+		echo $GLOBALS['trustbio_archive_footer'] ?? ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the theme's own template part, rendered by core.
+		echo '</div>';
+		wp_footer();
+		echo '</body></html>';
 	}
 
 	// =========================================================

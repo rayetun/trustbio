@@ -103,8 +103,7 @@ function trustbio_demo_seed() {
 		array( 'id' => $cat['reviewer'] )
 	);
 
-	// Profile fields shown on the demo. ORCID and Google Scholar are left out for
-	// now: 1.0.1 has no icon for them and draws a pencil, which reads as "edit".
+	// Profile fields shown on the demo.
 	$wpdb->query( "UPDATE {$p}trustbio_author_fields SET is_active = 1 WHERE slug IN ('orcid','google_scholar','x_twitter','twitter','linkedin')" );
 	$field = array();
 	foreach ( $wpdb->get_results( "SELECT id, slug FROM {$p}trustbio_author_fields" ) as $row ) {
@@ -112,9 +111,6 @@ function trustbio_demo_seed() {
 	}
 
 	// -------------------------------------------------------------- people
-	// Reviewers leave the free-text Credentials field empty. In 1.0.1 the review
-	// bar prints that field and the badge labels side by side without removing
-	// duplicates ("RN, MS, RN, MS"). Fill it again once that is fixed.
 	$people = array(
 		'maya-chen'     => array(
 			'name'   => 'Dr. Maya Chen',
@@ -122,7 +118,7 @@ function trustbio_demo_seed() {
 			'title'  => 'Board-certified internist',
 			'creds'  => 'MD',
 			'bio'    => 'Maya Chen is an internist who writes about blood pressure, diabetes and the everyday side of long-term conditions. She has spent twelve years in primary care.',
-			'social' => array( 'linkedin' => 'maya-chen-md-example', 'twitter' => 'mayachen_example' ),
+			'social' => array( 'linkedin' => 'maya-chen-md-example', 'orcid' => '0000-0002-1825-0097' ),
 			'badges' => array(
 				array( 'md', 'Doctor of Medicine', 'Example State Medical Board', 'MD-48213', '-12 years', '+2 years' ),
 				array( 'npi', 'National Provider Identifier', 'NPPES', '1234567893', '', '' ),
@@ -132,7 +128,7 @@ function trustbio_demo_seed() {
 			'name'   => 'Jordan Ellis',
 			'cat'    => 'medical-reviewer',
 			'title'  => 'Nurse educator and clinical reviewer',
-			'creds'  => '', // Reviewers: see the note above $people.
+			'creds'  => 'RN, MS',
 			'bio'    => 'Jordan Ellis is a registered nurse and nurse educator. They check every clinical article against current guidance before it is published.',
 			'social' => array( 'linkedin' => 'jordan-ellis-rn-example' ),
 			'badges' => array(
@@ -144,9 +140,9 @@ function trustbio_demo_seed() {
 			'name'   => 'Dr. Samuel Okafor',
 			'cat'    => 'medical-reviewer',
 			'title'  => 'Clinical pharmacist',
-			'creds'  => '',
+			'creds'  => 'PharmD',
 			'bio'    => 'Samuel Okafor is a clinical pharmacist who reviews anything that mentions a medicine: doses, interactions and what to ask before you start.',
-			'social' => array( 'linkedin' => 'samuel-okafor-example' ),
+			'social' => array( 'linkedin' => 'samuel-okafor-example', 'google_scholar' => 'https://scholar.google.com/citations?user=EXAMPLE01' ),
 			'badges' => array(
 				array( 'custom', 'PharmD (Doctor of Pharmacy)', 'Example College of Pharmacy', '', '-10 years', '' ),
 				array( 'verified', 'Licensed Pharmacist', 'Example Board of Pharmacy', 'RPH-55120', '-10 years', '+1 year' ),
@@ -179,7 +175,7 @@ function trustbio_demo_seed() {
 			'name'   => 'Elena Vasquez',
 			'cat'    => 'reviewer',
 			'title'  => 'Estate planning attorney',
-			'creds'  => '',
+			'creds'  => 'JD',
 			'bio'    => 'Elena Vasquez is an attorney who fact-checks anything with a legal angle, from wills and powers of attorney to patient rights.',
 			'social' => array( 'linkedin' => 'elena-vasquez-jd-example' ),
 			'badges' => array(

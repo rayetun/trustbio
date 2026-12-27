@@ -472,6 +472,9 @@ class TrustBio_Activator {
 			'trustbio_exclude_post_ids'          => '',
 			'trustbio_auto_insert_pages'         => 1,
 			'trustbio_auto_insert_posts'         => 1,
+			// New in 1.0.2, on for new sites only: existing sites keep what they had.
+			'trustbio_hide_theme_byline'         => 1,
+			'trustbio_review_display'            => 'both',
 			'trustbio_author_url_base'           => 'authors',
 			'trustbio_enable_archive_registered' => 1,
 			'trustbio_enable_archive_guest'      => 1,

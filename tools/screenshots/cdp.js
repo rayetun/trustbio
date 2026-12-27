@@ -10,7 +10,7 @@ async function launch(port, profile, headless = true) {
     '--force-color-profile=srgb', 'about:blank'];
   if (headless) args.unshift('--headless=new');
   const proc = spawn(CHROME, args, { stdio: 'ignore', detached: false });
-  for (let i = 0; i < 50; i++) {
+  for (let i = 0; i < 150; i++) {
     try { const r = await fetch(`http://127.0.0.1:${port}/json/version`); if (r.ok) return { proc, info: await r.json() }; } catch (e) {}
     await sleep(200);
   }

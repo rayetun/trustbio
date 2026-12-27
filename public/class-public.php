@@ -116,6 +116,148 @@ class TrustBio_Public {
 		return $trustbio_content . $trustbio_box_html;
 	}
 
+	/** Core blocks that print the WordPress user who published a post. */
+	private const CORE_AUTHOR_BLOCKS = array( 'core/post-author', 'core/post-author-name', 'core/post-author-biography' );
+
+	/**
+	 * Whether the theme's own byline should go on this request.
+	 *
+	 * Only on the article itself, only when it has TrustBio authors and its
+	 * box is shown, and only with the setting on. Post lists and archives
+	 * keep the theme's byline.
+	 *
+	 * @return bool
+	 */
+	private function replaces_theme_byline(): bool {
+		static $trustbio_answer = null;
+		if ( null !== $trustbio_answer ) {
+			return $trustbio_answer;
+		}
+		// Not cached until the main query has run: is_singular() is false before it.
+		if ( ! did_action( 'wp' ) ) {
+			return false;
+		}
+
+		$trustbio_post_id = (int) get_queried_object_id();
+		$trustbio_type    = $trustbio_post_id ? get_post_type( $trustbio_post_id ) : '';
+
+		$trustbio_answer = get_option( 'trustbio_hide_theme_byline', 0 )
+			&& is_singular()
+			&& $trustbio_type
+			&& trustbio_is_enabled_for_post_type( $trustbio_type )
+			&& ! get_post_meta( $trustbio_post_id, '_trustbio_hide_box', true )
+			&& ! empty( trustbio_get_post_authors( $trustbio_post_id ) );
+
+		return $trustbio_answer;
+	}
+
+	/**
+	 * Drop the theme's own author block where TrustBio already names the authors.
+	 *
+	 * A block theme prints core/post-author ("Written by admin") from its
+	 * single template, so an article ended up with two bylines: TrustBio's
+	 * and the theme's, naming the WordPress user who happened to publish it.
+	 *
+	 * @param string        $trustbio_content  Rendered block HTML.
+	 * @param array         $trustbio_block    Parsed block.
+	 * @param WP_Block|null $trustbio_instance Block instance.
+	 * @return string
+	 */
+	public function hide_theme_byline( string $trustbio_content, array $trustbio_block, $trustbio_instance = null ): string {
+		if ( '' === $trustbio_content || ! $this->replaces_theme_byline() ) {
+			return $trustbio_content;
+		}
+
+		// Inside a query loop (related posts, say) the block is about another post.
+		if ( $trustbio_instance instanceof WP_Block && ! empty( $trustbio_instance->context['postId'] )
+			&& (int) $trustbio_instance->context['postId'] !== (int) get_queried_object_id() ) {
+			return $trustbio_content;
+		}
+
+		return '';
+	}
+
+	/**
+	 * Take the rest of the theme's byline out with the name.
+	 *
+	 * Themes set the author name in a row of its own: a label paragraph
+	 * ("Written by", "By"), often on a coloured pill, beside the publisher's
+	 * avatar. Removing only the name left the label and the avatar behind.
+	 * So in a group holding an author block, label paragraphs go too, and a
+	 * group with nothing visible left in it goes altogether. Runs after the
+	 * group's children have rendered, so the author blocks are already gone.
+	 *
+	 * @param string        $trustbio_content  Rendered group HTML.
+	 * @param array         $trustbio_block    Parsed group block.
+	 * @param WP_Block|null $trustbio_instance Block instance.
+	 * @return string
+	 */
+	public function prune_theme_byline_group( string $trustbio_content, array $trustbio_block, $trustbio_instance = null ): string {
+		$trustbio_has_author = false;
+		foreach ( (array) ( $trustbio_block['innerBlocks'] ?? array() ) as $trustbio_inner ) {
+			if ( $this->is_author_block( $trustbio_inner ) ) {
+				$trustbio_has_author = true;
+				break;
+			}
+		}
+		if ( ! $trustbio_has_author || ! $this->replaces_theme_byline() ) {
+			return $trustbio_content;
+		}
+		if ( $trustbio_instance instanceof WP_Block && ! empty( $trustbio_instance->context['postId'] )
+			&& (int) $trustbio_instance->context['postId'] !== (int) get_queried_object_id() ) {
+			return $trustbio_content;
+		}
+
+		// Label paragraphs: up to three words, the last one "by".
+		$trustbio_content = (string) preg_replace_callback(
+			'#<p\b[^>]*>(.*?)</p>#is',
+			static function ( array $trustbio_m ): string {
+				$trustbio_text = trim( html_entity_decode( wp_strip_all_tags( $trustbio_m[1] ) ) );
+				return ( '' !== $trustbio_text && str_word_count( $trustbio_text ) <= 3 && preg_match( '/\bby:?$/iu', $trustbio_text ) ) ? '' : $trustbio_m[0];
+			},
+			$trustbio_content
+		);
+
+		// Nothing visible left: no row, no empty pill.
+		if ( '' === trim( wp_strip_all_tags( $trustbio_content ) ) && ! preg_match( '#<(img|svg|video|iframe)\b#i', $trustbio_content ) ) {
+			return '';
+		}
+
+		return $trustbio_content;
+	}
+
+	/**
+	 * A core block that shows the WordPress user who published the post.
+	 *
+	 * The avatar block counts only when it is not set to a fixed user: by
+	 * default it shows the post's author.
+	 *
+	 * @param array $trustbio_block Parsed block.
+	 * @return bool
+	 */
+	private function is_author_block( array $trustbio_block ): bool {
+		$trustbio_name = $trustbio_block['blockName'] ?? '';
+		if ( in_array( $trustbio_name, self::CORE_AUTHOR_BLOCKS, true ) ) {
+			return true;
+		}
+		return 'core/avatar' === $trustbio_name && empty( $trustbio_block['attrs']['userId'] );
+	}
+
+	/**
+	 * Drop the publisher's avatar block where the theme byline is replaced.
+	 *
+	 * @param string        $trustbio_content  Rendered block HTML.
+	 * @param array         $trustbio_block    Parsed block.
+	 * @param WP_Block|null $trustbio_instance Block instance.
+	 * @return string
+	 */
+	public function hide_theme_avatar( string $trustbio_content, array $trustbio_block, $trustbio_instance = null ): string {
+		if ( ! $this->is_author_block( $trustbio_block ) ) {
+			return $trustbio_content;
+		}
+		return $this->hide_theme_byline( $trustbio_content, $trustbio_block, $trustbio_instance );
+	}
+
 	// =========================================================
 	// Box Rendering Engine
 	// =========================================================
@@ -202,26 +344,31 @@ class TrustBio_Public {
 	/**
 	 * Render all author boxes for a given post ID.
 	 *
-	 * @param int $trustbio_post_id Post ID.
+	 * @param int         $trustbio_post_id Post ID.
+	 * @param object|null $trustbio_box     A box to use instead of the post's own,
+	 *                                      e.g. from the shortcode's box attribute.
 	 * @return string HTML.
 	 */
-	public function render_post_author_box( int $trustbio_post_id ): string {
+	public function render_post_author_box( int $trustbio_post_id, ?object $trustbio_box = null ): string {
 		$trustbio_authors = trustbio_get_post_authors( $trustbio_post_id );
 
 		if ( empty( $trustbio_authors ) ) {
 			return '';
 		}
 
-		// Determine which box to use.
-		$trustbio_box_id = (int) get_post_meta( $trustbio_post_id, '_trustbio_box_id', true );
-		if ( ! $trustbio_box_id ) {
-			$trustbio_box_id = (int) get_option( 'trustbio_default_box_id', 0 );
-		}
-
 		$trustbio_box_class = new TrustBio_Author_Box();
-		$trustbio_box       = $trustbio_box_id
-			? $trustbio_box_class->get_box( $trustbio_box_id )
-			: $trustbio_box_class->get_default_author_box_obj();
+
+		// Determine which box to use.
+		if ( ! $trustbio_box ) {
+			$trustbio_box_id = (int) get_post_meta( $trustbio_post_id, '_trustbio_box_id', true );
+			if ( ! $trustbio_box_id ) {
+				$trustbio_box_id = (int) get_option( 'trustbio_default_box_id', 0 );
+			}
+
+			$trustbio_box = $trustbio_box_id
+				? $trustbio_box_class->get_box( $trustbio_box_id )
+				: $trustbio_box_class->get_default_author_box_obj();
+		}
 
 		if ( ! $trustbio_box ) {
 			return '';
@@ -473,7 +620,12 @@ class TrustBio_Public {
 	 */
 	public function render_authors_html( array $trustbio_authors, array $trustbio_atts ): string {
 		$trustbio_box_class = new TrustBio_Author_Box();
-		$trustbio_box       = $trustbio_box_class->get_default_author_box_obj();
+		$trustbio_box       = ! empty( $trustbio_atts['box'] )
+			? $trustbio_box_class->get_box_by_title_slug( sanitize_title( $trustbio_atts['box'] ) )
+			: null;
+		if ( ! $trustbio_box ) {
+			$trustbio_box = $trustbio_box_class->get_default_author_box_obj();
+		}
 
 		if ( ! $trustbio_box ) {
 			return '';

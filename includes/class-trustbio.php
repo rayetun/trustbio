@@ -276,6 +276,11 @@ class TrustBio {
 		// Priority 10001: runs after Elementor's own the_content renderer (priority 9999),
 		// so the author box appends to the fully-rendered HTML on Elementor pages.
 		add_filter( 'the_content', array( $public, 'inject_author_box' ), 10001 );
+		foreach ( array( 'core/post-author', 'core/post-author-name', 'core/post-author-biography' ) as $trustbio_core_block ) {
+			add_filter( 'render_block_' . $trustbio_core_block, array( $public, 'hide_theme_byline' ), 10, 3 );
+		}
+		add_filter( 'render_block_core/avatar', array( $public, 'hide_theme_avatar' ), 10, 3 );
+		add_filter( 'render_block_core/group', array( $public, 'prune_theme_byline_group' ), 10, 3 );
 		// Author Archive (Phase 15).
 		$trustbio_archive = new TrustBio_Author_Archive();
 		add_filter( 'template_include',   array( $trustbio_archive, 'intercept_template' ) );

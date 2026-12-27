@@ -62,6 +62,76 @@ class TrustBio_Contribution_Counter {
 	}
 
 	/**
+	 * The published posts an author wrote and the ones they reviewed, apart.
+	 *
+	 * A post counts as reviewed when the author holds a role whose schema
+	 * property is reviewedBy on it, or is its review-bar reviewer; every
+	 * other role counts as written. Until 1.0.2 the author page listed both
+	 * under "Written by" and added them together in "Written N articles".
+	 *
+	 * @param int $trustbio_author_id TrustBio author ID.
+	 * @return array{written: int[], reviewed: int[]} Post IDs, newest first.
+	 */
+	public static function get_post_ids_by_role( int $trustbio_author_id ): array {
+		$trustbio_cache_key = 'roles_' . $trustbio_author_id;
+		$trustbio_cached    = wp_cache_get( $trustbio_cache_key, self::CACHE_GROUP );
+		if ( is_array( $trustbio_cached ) ) {
+			return $trustbio_cached;
+		}
+
+		global $wpdb;
+		$trustbio_result = array(
+			'written'  => array(),
+			'reviewed' => array(),
+		);
+
+		$trustbio_types = trustbio_get_enabled_post_types();
+		if ( empty( $trustbio_types ) ) {
+			return $trustbio_result;
+		}
+		$trustbio_placeholders = implode( ', ', array_fill( 0, count( $trustbio_types ), '%s' ) );
+		$trustbio_like         = '%' . $wpdb->esc_like( '"author_id";i:' . $trustbio_author_id . ';' ) . '%';
+
+		$trustbio_sql = "SELECT p.ID, pm.meta_key, pm.meta_value
+				FROM {$wpdb->postmeta} pm
+				INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+				WHERE ( ( pm.meta_key = '_trustbio_authors' AND pm.meta_value LIKE %s )
+				     OR ( pm.meta_key = '_trustbio_reviewer_id' AND pm.meta_value = %s ) )
+				  AND p.post_status = 'publish'
+				  AND p.post_type IN ( {$trustbio_placeholders} )
+				ORDER BY p.post_date DESC"; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- WP core props + %s placeholders only.
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
+		$trustbio_rows = $wpdb->get_results( $wpdb->prepare( $trustbio_sql, array_merge( array( $trustbio_like, (string) $trustbio_author_id ), $trustbio_types ) ) );
+
+		$trustbio_is_review = array();
+		foreach ( (array) $trustbio_rows as $trustbio_row ) {
+			$trustbio_post_id = (int) $trustbio_row->ID;
+			if ( '_trustbio_reviewer_id' === $trustbio_row->meta_key ) {
+				$trustbio_is_review[ $trustbio_post_id ][] = true;
+				continue;
+			}
+			$trustbio_entries = maybe_unserialize( $trustbio_row->meta_value );
+			foreach ( is_array( $trustbio_entries ) ? $trustbio_entries : array() as $trustbio_entry ) {
+				if ( (int) ( $trustbio_entry['author_id'] ?? 0 ) !== $trustbio_author_id ) {
+					continue;
+				}
+				$trustbio_cat = ! empty( $trustbio_entry['category_id'] ) ? trustbio_get_category( (int) $trustbio_entry['category_id'] ) : null;
+				$trustbio_is_review[ $trustbio_post_id ][] = $trustbio_cat && 'reviewedBy' === $trustbio_cat->schema_prop;
+			}
+		}
+
+		foreach ( $trustbio_is_review as $trustbio_post_id => $trustbio_flags ) {
+			// Written wins: someone who wrote a post and also checked it wrote it.
+			$trustbio_key                       = in_array( false, $trustbio_flags, true ) ? 'written' : 'reviewed';
+			$trustbio_result[ $trustbio_key ][] = $trustbio_post_id;
+		}
+
+		wp_cache_set( $trustbio_cache_key, $trustbio_result, self::CACHE_GROUP, self::CACHE_TTL );
+		return $trustbio_result;
+	}
+
+	/**
 	 * Get the contribution count for a specific author + category combination.
 	 * This is what the author box uses: it shows the count for the role
 	 * the author holds on the current post.
@@ -111,9 +181,24 @@ class TrustBio_Contribution_Counter {
 		foreach ( $trustbio_assignments as $trustbio_entry ) {
 			$trustbio_author_id = absint( $trustbio_entry['author_id'] ?? 0 );
 			if ( $trustbio_author_id ) {
-				wp_cache_delete( 'author_' . $trustbio_author_id, self::CACHE_GROUP );
+				self::forget( $trustbio_author_id );
 			}
 		}
+
+		$trustbio_reviewer_id = absint( get_post_meta( $trustbio_post_id, '_trustbio_reviewer_id', true ) );
+		if ( $trustbio_reviewer_id ) {
+			self::forget( $trustbio_reviewer_id );
+		}
+	}
+
+	/**
+	 * Drop every cached count for one author.
+	 *
+	 * @param int $trustbio_author_id TrustBio author ID.
+	 */
+	private static function forget( int $trustbio_author_id ): void {
+		wp_cache_delete( 'author_' . $trustbio_author_id, self::CACHE_GROUP );
+		wp_cache_delete( 'roles_' . $trustbio_author_id, self::CACHE_GROUP );
 	}
 
 	/**

@@ -5,7 +5,7 @@ Tags:              author bio, author box, co-authors, guest author, multiple au
 Requires at least: 6.2
 Tested up to:      7.1
 Requires PHP:      7.4
-Stable tag:        1.0.1
+Stable tag:        1.0.2
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -299,6 +299,15 @@ Yes. **Settings → Maintenance** exports all authors, categories, fields, boxes
 
 == Changelog ==
 
+= 1.0.2 =
+* Fixed: on block themes the author page lost the site's own header, footer, fonts and colours, because it asked for a classic header the theme does not have. It now uses the theme's header and footer template parts.
+* Fixed: author pages listed articles a person only reviewed under "Written by", and counted them in "Written N articles". Written and reviewed articles are now listed and counted apart.
+* Fixed: [trustbio box="Box title"] without an id ignored the box and used the post's own. The category form, [trustbio category="…" box="…"], had the same problem.
+* Fixed: the review bar could list a reviewer's credentials twice ("RN, MS, RN, MS") when they were typed into the Credentials field and also added as badges. Each is now shown once.
+* Fixed: ORCID, Google Scholar, ResearchGate, Wikipedia, Bluesky, Mastodon, Threads and eleven other profile links had no icon and showed a shape that looked like an edit pencil. They have their own icons now (from Simple Icons, CC0), and any other link shows a link icon.
+* New: Settings → Author Boxes → "Hide the theme's own byline". On articles with TrustBio authors it removes the "Written by" line and avatar a block theme adds for the WordPress user who published the post, so the article names its authors once. On for new sites; off on existing ones until you turn it on.
+* New sites now show the last-reviewed bar above the article as well as the date in the reviewer's box. Existing sites keep their setting.
+
 = 1.0.1 =
 * Fixed: author archive pages showed no social links at all. The query behind them filtered on a field type that no field has ever had, so it matched nothing.
 * Fixed: a profile value that is not a URL — an ORCID iD written the way ORCID prints it, a bare @handle — was published as a broken link in the author box and as a broken sameAs in structured data. Handles are now expanded to the right profile URL, and a value that cannot become one is left out instead of guessed at.
@@ -383,6 +392,9 @@ Leave the NPI field blank and no such link is ever built.
 TrustBio outputs JSON-LD in `<script type="application/ld+json">` tags in your page HTML, which crawlers read like any other HTML. It includes only the fields you have entered: author name, job title, bio, website URL, social profile URLs and verified credentials. There is no outbound HTTP request and no third party involved.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Author pages now fit block themes and list written and reviewed articles apart. Fixes the shortcode's box attribute, doubled reviewer credentials and missing ORCID and Google Scholar icons.
 
 = 1.0.1 =
 Fixes what TrustBio publishes. On Rank Math sites the last-reviewed date never reached your structured data at all — now fixed. Author archive pages show social links again, and a bare ORCID iD is no longer published as a broken link.

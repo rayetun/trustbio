@@ -84,6 +84,13 @@ class TrustBio_Shortcode {
 			return $trustbio_public->render_authors_html( array_values( $trustbio_authors ), $trustbio_atts );
 		}
 
-		return $trustbio_public->render_post_author_box( $trustbio_post_id );
+		// box="Quote Card" picks a box by its title; otherwise the post's own.
+		$trustbio_box = null;
+		if ( ! empty( $trustbio_atts['box'] ) ) {
+			$trustbio_box_class = new TrustBio_Author_Box();
+			$trustbio_box       = $trustbio_box_class->get_box_by_title_slug( sanitize_title( $trustbio_atts['box'] ) );
+		}
+
+		return $trustbio_public->render_post_author_box( $trustbio_post_id, $trustbio_box );
 	}
 }

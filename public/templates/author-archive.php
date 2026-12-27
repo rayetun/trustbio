@@ -26,12 +26,10 @@ if ( ! $trustbio_author ) {
 $trustbio_avatar_url   = trustbio_get_avatar_url( $trustbio_author, 160 );
 $trustbio_author_url   = trustbio_get_author_url( $trustbio_author );
 $trustbio_per_page     = (int) get_option( 'trustbio_archive_per_page', 10 );
-$trustbio_current_page = max( 1, get_query_var( 'paged', 1 ) );
-$trustbio_query        = TrustBio_Author_Archive::get_author_posts(
-	(int) $trustbio_author->id,
-	$trustbio_current_page,
-	$trustbio_per_page
-);
+$trustbio_current_page = max( 1, (int) get_query_var( 'paged', 1 ) );
+
+// What they wrote and what they reviewed are listed, and counted, apart.
+$trustbio_by_role = TrustBio_Contribution_Counter::get_post_ids_by_role( (int) $trustbio_author->id );
 
 /*
  * Social links.
@@ -45,6 +43,7 @@ $trustbio_query        = TrustBio_Author_Archive::get_author_posts(
  * in the author box.
  */
 $trustbio_social_fields = array();
+$trustbio_social_labels = array();
 $trustbio_field_values  = trustbio_get_author_field_values( (int) $trustbio_author->id );
 foreach ( trustbio_get_fields( true ) as $trustbio_field ) {
 	$trustbio_slug = (string) ( $trustbio_field->slug ?? '' );
@@ -52,6 +51,7 @@ foreach ( trustbio_get_fields( true ) as $trustbio_field ) {
 		continue;
 	}
 	$trustbio_social_fields[ $trustbio_slug ] = $trustbio_field_values[ $trustbio_slug ];
+	$trustbio_social_labels[ $trustbio_slug ] = (string) ( $trustbio_field->label ?? '' );
 }
 
 // Credential badges.
@@ -71,10 +71,62 @@ $trustbio_role_label = $trustbio_top_cat
 	? ( $trustbio_top_cat->display_label ?: $trustbio_top_cat->singular )
 	: '';
 
+// The verb for each list: the contribution verb of the author's most used
+// category of that kind ("Written", "Fact-checked"), else a plain default.
+$trustbio_verbs = array(
+	'written'  => __( 'Written', 'trustbio' ),
+	'reviewed' => __( 'Reviewed', 'trustbio' ),
+);
+$trustbio_verb_set = array();
+foreach ( array_keys( $trustbio_counts ) as $trustbio_cat_id ) {
+	$trustbio_cat = $trustbio_cat_id ? trustbio_get_category( (int) $trustbio_cat_id ) : null;
+	if ( ! $trustbio_cat || empty( $trustbio_cat->contribution_verb ) ) {
+		continue;
+	}
+	$trustbio_kind = 'reviewedBy' === $trustbio_cat->schema_prop ? 'reviewed' : 'written';
+	if ( empty( $trustbio_verb_set[ $trustbio_kind ] ) ) {
+		$trustbio_verbs[ $trustbio_kind ]     = $trustbio_cat->contribution_verb;
+		$trustbio_verb_set[ $trustbio_kind ] = true;
+	}
+}
+
+$trustbio_noun        = get_option( 'trustbio_contribution_noun', __( 'article', 'trustbio' ) );
+$trustbio_noun_plural = get_option( 'trustbio_contribution_noun_plural', __( 'articles', 'trustbio' ) );
+
+/*
+ * The lists. The first one with posts is paginated; the reviewed list,
+ * when it comes second, shows its latest posts on the first page only.
+ */
+$trustbio_sections = array();
+foreach ( array( 'written', 'reviewed' ) as $trustbio_kind ) {
+	if ( empty( $trustbio_by_role[ $trustbio_kind ] ) ) {
+		continue;
+	}
+	$trustbio_paged = empty( $trustbio_sections );
+	if ( ! $trustbio_paged && $trustbio_current_page > 1 ) {
+		continue;
+	}
+	$trustbio_sections[] = array(
+		'heading'  => sprintf(
+			/* translators: 1: verb e.g. "Written" or "Reviewed"  2: author name */
+			__( '%1$s by %2$s', 'trustbio' ),
+			$trustbio_verbs[ $trustbio_kind ],
+			$trustbio_author->display_name
+		),
+		'query'    => TrustBio_Author_Archive::get_author_posts(
+			(int) $trustbio_author->id,
+			$trustbio_paged ? $trustbio_current_page : 1,
+			$trustbio_per_page,
+			$trustbio_kind
+		),
+		'paginate' => $trustbio_paged,
+	);
+}
+
 // Social icons come from trustbio_get_social_svg(), the same set the author
 // box draws, so the two cannot drift apart again.
 
-get_header();
+TrustBio_Author_Archive::open_page();
 ?>
 
 <div class="tba-page">
@@ -120,26 +172,19 @@ get_header();
 					</div>
 				<?php endif; ?>
 
-				<?php // Contribution count stat (Phase 14). ?>
+				<?php // Contribution counts, written and reviewed apart. ?>
 				<?php
-				$trustbio_total = TrustBio_Contribution_Counter::get_total( (int) $trustbio_author->id );
-				$trustbio_noun_plural = get_option( 'trustbio_contribution_noun_plural', __( 'articles', 'trustbio' ) );
-				if ( $trustbio_total > 0 ) :
-					$trustbio_verb = '';
-					if ( $trustbio_top_cat && ! empty( $trustbio_top_cat->contribution_verb ) ) {
-						$trustbio_verb = $trustbio_top_cat->contribution_verb;
+				foreach ( array( 'written', 'reviewed' ) as $trustbio_kind ) :
+					$trustbio_n = count( $trustbio_by_role[ $trustbio_kind ] );
+					if ( ! $trustbio_n ) {
+						continue;
 					}
-				?>
-				<p class="tba-hero__stat">
-					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/></svg>
-					<?php
-					if ( $trustbio_verb ) {
-						echo esc_html( $trustbio_verb ) . ' ';
-					}
-					echo esc_html( number_format_i18n( $trustbio_total ) ) . ' ' . esc_html( $trustbio_noun_plural );
 					?>
+				<p class="tba-hero__stat">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><?php if ( 'reviewed' === $trustbio_kind ) : ?><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/><?php else : ?><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/><?php endif; ?></svg>
+					<?php echo esc_html( $trustbio_verbs[ $trustbio_kind ] . ' ' . number_format_i18n( $trustbio_n ) . ' ' . ( 1 === $trustbio_n ? $trustbio_noun : $trustbio_noun_plural ) ); ?>
 				</p>
-				<?php endif; ?>
+				<?php endforeach; ?>
 
 				<?php // Bio. ?>
 				<?php if ( $trustbio_author->bio ) : ?>
@@ -157,7 +202,7 @@ get_header();
 							if ( '' === $trustbio_href ) {
 								continue;
 							}
-							$trustbio_label = ucfirst( str_replace( '_', ' ', $trustbio_slug ) );
+							$trustbio_label = '' !== ( $trustbio_social_labels[ $trustbio_slug ] ?? '' ) ? $trustbio_social_labels[ $trustbio_slug ] : ucfirst( str_replace( '_', ' ', $trustbio_slug ) );
 							?>
 							<a
 								href="<?php echo esc_url( $trustbio_href ); ?>"
@@ -200,27 +245,12 @@ get_header();
 	<div class="tba-posts">
 		<div class="tba-posts__inner">
 
-			<?php if ( $trustbio_query->have_posts() ) : ?>
+			<?php foreach ( $trustbio_sections as $trustbio_section ) : ?>
 
-				<?php
-				// Use contribution_verb (e.g. "Written", "Reviewed") + "by {name}".
-				// Falls back to "Articles by {name}" when no verb is set.
-				$trustbio_heading_verb = ( $trustbio_top_cat && ! empty( $trustbio_top_cat->contribution_verb ) )
-					? $trustbio_top_cat->contribution_verb  // e.g. "Written", "Reviewed"
-					: __( 'Articles', 'trustbio' );
-
-				$trustbio_section_label = sprintf(
-					/* translators: 1: verb e.g. "Written"  2: author name */
-					__( '%1$s by %2$s', 'trustbio' ),
-					$trustbio_heading_verb,
-					$trustbio_author->display_name
-				);
-				?>
-
-				<h2 class="tba-posts__heading"><?php echo esc_html( $trustbio_section_label ); ?></h2>
+				<h2 class="tba-posts__heading"><?php echo esc_html( $trustbio_section['heading'] ); ?></h2>
 
 				<div class="tba-grid">
-					<?php while ( $trustbio_query->have_posts() ) : $trustbio_query->the_post(); ?>
+					<?php while ( $trustbio_section['query']->have_posts() ) : $trustbio_section['query']->the_post(); ?>
 
 						<article class="tba-card" id="post-<?php the_ID(); ?>">
 
@@ -284,20 +314,25 @@ get_header();
 
 				<?php
 				// ── PAGINATION ────────────────────────────────────────
-				$trustbio_big = 999999999;
-				echo wp_kses_post( paginate_links( array(
-					'base'      => str_replace( $trustbio_big, '%#%', esc_url( get_pagenum_link( $trustbio_big ) ) ),
-					'format'    => '?paged=%#%',
-					'current'   => max( 1, get_query_var( 'paged' ) ),
-					'total'     => $trustbio_query->max_num_pages,
-					'prev_text' => '&larr; ' . __( 'Older', 'trustbio' ),
-					'next_text' => __( 'Newer', 'trustbio' ) . ' &rarr;',
-					'type'      => 'list',
-					'before_page_number' => '<span class="screen-reader-text">' . __( 'Page', 'trustbio' ) . ' </span>',
-				) ) );
+				if ( $trustbio_section['paginate'] ) {
+					$trustbio_big = 999999999;
+					echo wp_kses_post( paginate_links( array(
+						'base'               => str_replace( $trustbio_big, '%#%', esc_url( get_pagenum_link( $trustbio_big ) ) ),
+						'format'             => '?paged=%#%',
+						'current'            => $trustbio_current_page,
+						'total'              => $trustbio_section['query']->max_num_pages,
+						'prev_text'          => '&larr; ' . __( 'Older', 'trustbio' ),
+						'next_text'          => __( 'Newer', 'trustbio' ) . ' &rarr;',
+						'type'               => 'list',
+						'before_page_number' => '<span class="screen-reader-text">' . __( 'Page', 'trustbio' ) . ' </span>',
+					) ) );
+				}
+				wp_reset_postdata();
 				?>
 
-			<?php else : ?>
+			<?php endforeach; ?>
+
+			<?php if ( empty( $trustbio_sections ) ) : ?>
 
 				<div class="tba-empty">
 					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -309,11 +344,9 @@ get_header();
 
 			<?php endif; ?>
 
-			<?php wp_reset_postdata(); ?>
-
 		</div><!-- .tba-posts__inner -->
 	</div><!-- .tba-posts -->
 
 </div><!-- .tba-page -->
 
-<?php get_footer(); ?>
+<?php TrustBio_Author_Archive::close_page(); ?>

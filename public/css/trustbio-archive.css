@@ -224,6 +224,11 @@
     letter-spacing: -.01em;
 }
 
+/* The second list ("Reviewed by") after the first one's grid and pagination. */
+.tba-posts__heading:not(:first-child) {
+    margin-top: 64px;
+}
+
 /* ── Post card grid ──────────────────────────────────────────── */
 .tba-grid {
     display: grid;
