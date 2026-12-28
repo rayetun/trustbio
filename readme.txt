@@ -21,6 +21,8 @@ Google does not just want to know who wrote your health article. It wants to kno
 
 If you publish **health, legal, or financial** content, that line is not decoration. It is the credibility signal readers look for, and the one search engines increasingly expect on Your Money or Your Life topics. A name, a bio and a row of social icons do not carry that signal. A structured credential does: the qualification, the body that issued it, the licence number, a public verification URL, and an expiry date — written into the page and into your structured data, so a reader and a search engine are told the same thing.
 
+See it on a working site, with articles, reviewers and credentials, at [trustbio.rayetun.com](https://trustbio.rayetun.com/).
+
 = What makes TrustBio different =
 
 * **Structured credentials, not a text field.** 13 credential types plus custom, each with an issuing body, licence number and verification URL.
@@ -173,7 +175,7 @@ What the add-on adds, against what the free plugin already does:
 * **Elementor integration** — a TrustBio section in Elementor's Document Settings
 * **Author importers** — one-click import from Co-Authors Plus, PublishPress Authors, Molongui and CSV
 
-Details are on the **TrustBio → TrustBio Pro** screen inside the plugin.
+Details are on the **TrustBio → TrustBio Pro** screen inside the plugin. Prices and plans are on [trustbio.rayetun.com](https://trustbio.rayetun.com/#pricing).
 
 = For Developers =
 
